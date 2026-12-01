@@ -400,6 +400,21 @@ test("pasadía: solo de lunes a jueves y nunca en festivo (un lunes festivo cuen
   assert.equal((await book(3, tue, tue, { booking_type: "pasadia" })).status, 200, "martes normal");
 });
 
+test("fotos de masajes: todos las ven, solo el administrador las sube o las quita", async () => {
+  assert.deepEqual((await call("GET", "/api/massage-photos")).data, []);
+  const url = "/assets/images/masaje-prueba.webp";
+  assert.equal((await call("POST", "/api/massage-photos", { body: { url } })).status, 401, "sin sesión");
+  assert.equal((await call("POST", "/api/massage-photos", { auth: token(SUBADMIN), body: { url } })).status, 403, "recepción no");
+  assert.equal((await call("POST", "/api/massage-photos", { auth: admin(), body: { url: "https://otro-sitio.com/x.jpg" } })).status, 400, "solo fotos subidas al sitio");
+  const ok = await call("POST", "/api/massage-photos", { auth: admin(), body: { url } });
+  assert.equal(ok.status, 200, ok.text);
+  const list = (await call("GET", "/api/massage-photos")).data;
+  assert.deepEqual(list.map((p: any) => p.url), [url]);
+  assert.equal((await call("DELETE", `/api/massage-photos/${ok.data.id}`)).status, 401, "borrar sin sesión");
+  assert.equal((await call("DELETE", `/api/massage-photos/${ok.data.id}`, { auth: admin() })).status, 200);
+  assert.deepEqual((await call("GET", "/api/massage-photos")).data, []);
+});
+
 test("los festivos del servidor y del sitio coinciden", async () => {
   for (const year of [2026, 2027, 2028, 2029, 2030]) {
     assert.deepEqual([...getColombiaHolidays(year)].sort(), [...siteHolidays(year)].sort(), `año ${year}`);

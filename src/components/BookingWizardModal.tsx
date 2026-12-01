@@ -8,6 +8,7 @@ import { readJson } from '../utils/api';
 import { CHINAUTA_MENU_ITEMS } from './FoodMenuSection';
 import { isColombianHoliday } from '../utils/colombiaHolidays';
 import { WalkNotice } from './WalkNotice';
+import { useMassagePhotos } from './MassagesSection';
 import { auth } from '../lib/firebase';
 import {
   whatsappLink, MASSAGE_PRICES, MASSAGE_TYPE_LABELS, MASSAGE_THERAPIST_LABELS, MASSAGE_PHOTOS, DEPOSIT_PERCENT,
@@ -101,6 +102,9 @@ export const BookingWizardModal: React.FC<BookingWizardModalProps> = ({
   // Masaje: paso propio. Sin tipo = sin masaje.
   const [massage, setMassage] = useState<{ type: MassageType | ''; therapist: MassageTherapist }>({ type: '', therapist: 'indiferente' });
   const [customMessage, setCustomMessage] = useState('');
+  // Massage photos: the ones the administrator uploads on the Masajes page (or the fixed list in config).
+  const { photos: uploadedMassagePhotos } = useMassagePhotos();
+  const massagePhotoUrls = uploadedMassagePhotos.length > 0 ? uploadedMassagePhotos.map(p => p.url) : MASSAGE_PHOTOS;
   const [decorOccasion, setDecorOccasion] = useState('');
   const [decorRecipient, setDecorRecipient] = useState('');
   const [promoInput, setPromoInput] = useState('');
@@ -1022,9 +1026,9 @@ export const BookingWizardModal: React.FC<BookingWizardModalProps> = ({
                 </p>
               </div>
 
-              {MASSAGE_PHOTOS.length > 0 && (
+              {massagePhotoUrls.length > 0 && (
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {MASSAGE_PHOTOS.map((src, i) => (
+                  {massagePhotoUrls.slice(0, 6).map((src, i) => (
                     <img
                       key={src}
                       src={src}

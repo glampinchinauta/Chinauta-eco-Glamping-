@@ -259,7 +259,7 @@ export function createApp(deps: AppDeps) {
   const PUBLIC_WRITES = new Set(["/api/reservations", "/api/privacy/delete", "/api/ai/chat", "/api/trip"]);
   // Public reads: only what the website shows to visitors. Any other GET under /api needs an admin (default deny).
   const PUBLIC_READS = new Set([
-    "/api/domes", "/api/gallery", "/api/menu", "/api/testimonials", "/api/location-photos",
+    "/api/domes", "/api/gallery", "/api/menu", "/api/testimonials", "/api/location-photos", "/api/massage-photos",
     "/api/availability", "/api/reservations/lookup", "/api/promo-codes/validate", "/api/privacy/export",
   ]);
 
@@ -547,6 +547,32 @@ export function createApp(deps: AppDeps) {
   app.delete("/api/location-photos/:id", async (req, res) => {
     try { await store.remove("location_photos", req.params.id); res.json({ success: true }); }
     catch (err: any) { res.status(400).json({ success: false, error: err.message }); }
+  });
+
+  // ---------- Massage photos (Masajes page and the booking's massage step) ----------
+  // Anyone can see them; only an administrator can add or remove them (see PUBLIC_READS above).
+  app.get("/api/massage-photos", async (_req, res, next) => {
+    try {
+      const rows = await store.list("massage_photos");
+      rows.sort((a, b) => Number(a.id) - Number(b.id));
+      res.json(rows.map(({ id, url, caption }) => ({ id, url, caption: caption || "" })));
+    } catch (e) { next(e); }
+  });
+  app.post("/api/massage-photos", async (req, res) => {
+    try {
+      const { url, caption } = req.body || {};
+      if (!isStoredMediaUrl(url)) return res.status(400).json({ success: false, error: "URL de foto no válida." });
+      const row = await store.insert("massage_photos", { url, caption: clipText(caption, 120), created_at: sqlTime(now()) });
+      await audit((req as any).adminEmail, "SUBIR_FOTO_MASAJE", "Masajes", String(row.id), "Foto de masajes agregada");
+      res.json({ success: true, id: Number(row.id) });
+    } catch (err: any) { res.status(500).json({ success: false, error: err.message }); }
+  });
+  app.delete("/api/massage-photos/:id", async (req, res) => {
+    try {
+      await store.remove("massage_photos", req.params.id);
+      await audit((req as any).adminEmail, "QUITAR_FOTO_MASAJE", "Masajes", req.params.id, "Foto de masajes quitada");
+      res.json({ success: true });
+    } catch (err: any) { res.status(400).json({ success: false, error: err.message }); }
   });
 
   // ---------- Gallery ----------

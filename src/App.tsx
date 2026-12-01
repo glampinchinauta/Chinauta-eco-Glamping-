@@ -19,6 +19,7 @@ const ContactView = lazyNamed(() => import('./components/ContactView'), 'Contact
 const InteractiveMap = lazyNamed(() => import('./components/InteractiveMap'), 'InteractiveMap');
 const FoodMenuSection = lazyNamed(() => import('./components/FoodMenuSection'), 'FoodMenuSection');
 const BarSection = lazyNamed(() => import('./components/BarSection'), 'BarSection');
+const MassagesSection = lazyNamed(() => import('./components/MassagesSection'), 'MassagesSection');
 const FAQSection = lazyNamed(() => import('./components/FAQSection'), 'FAQSection');
 const DecorationsSection = lazyNamed(() => import('./components/DecorationsSection'), 'DecorationsSection');
 const LegalView = lazyNamed(() => import('./components/LegalView'), 'LegalView');
@@ -162,6 +163,10 @@ function AppContent() {
             <FoodMenuSection onOpenBooking={handleOpenBooking} />
             <BarSection />
           </>
+        )}
+
+        {activeTab === 'masajes' && (
+          <MassagesSection onOpenBooking={handleOpenBooking} />
         )}
 
         {activeTab === 'decoraciones' && (

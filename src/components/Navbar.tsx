@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { 
   Calendar, Compass, Phone, Shield, Search, Home, Utensils, 
   Menu, X, ChevronDown, MapPin, Sparkles, Waves, Clock, 
-  MessageSquare, ChevronRight, ExternalLink, HelpCircle, Wine
+  MessageSquare, ChevronRight, ExternalLink, HelpCircle, Wine, Heart
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '../context/LanguageContext';
@@ -211,6 +211,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                         <div>
                           <p className="text-sm font-bold text-slate-900">{t('nav.menu')}</p>
                           <p className="text-xs text-slate-500">{language === 'en' ? 'Food and drinks' : 'Comida y bebidas'}</p>
+                        </div>
+                      </button>
+
+                      <button
+                        onClick={() => handleNavClick('masajes')}
+                        className="w-full text-left px-4 py-2.5 hover:bg-emerald-50 flex items-start space-x-3 transition-colors group"
+                      >
+                        <div className="p-2 rounded-lg bg-pink-100/80 text-pink-700 group-hover:bg-pink-200 transition-colors">
+                          <Heart className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-bold text-slate-900">{language === 'en' ? 'Massages' : 'Masajes'}</p>
+                          <p className="text-xs text-slate-500">{language === 'en' ? 'Couples massage in your dome' : 'Masaje en pareja en tu domo'}</p>
                         </div>
                       </button>
 
@@ -519,6 +532,23 @@ export const Navbar: React.FC<NavbarProps> = ({
                           <div className="flex items-center space-x-3">
                             <Sparkles className="w-5 h-5 text-emerald-600" />
                             <span>{language === 'en' ? 'Decorations' : 'Decoraciones'}</span>
+                          </div>
+                          <ChevronRight className="w-4 h-4 text-slate-400" />
+                        </button>
+
+                        <button
+                          onClick={() => {
+                            setIsMobileMenuOpen(false);
+                            setIsAvailableMenuOpen(false);
+                            handleNavClick('masajes');
+                          }}
+                          className={`w-full flex items-center justify-between p-3 rounded-xl text-sm font-medium transition-colors ${
+                            activeTab === 'masajes' ? 'bg-emerald-100/70 text-emerald-900 font-bold' : 'text-slate-700 hover:bg-slate-100'
+                          }`}
+                        >
+                          <div className="flex items-center space-x-3">
+                            <Heart className="w-5 h-5 text-emerald-600" />
+                            <span>{language === 'en' ? 'Massages' : 'Masajes'}</span>
                           </div>
                           <ChevronRight className="w-4 h-4 text-slate-400" />
                         </button>
