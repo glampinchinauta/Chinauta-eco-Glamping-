@@ -36,6 +36,9 @@ const readAsDataUrl = (file: File) =>
 
 interface Props { onOpenBooking: () => void }
 
+// Afiche oficial "Spa en tu domo" (public/assets/images). Para cambiarlo, reemplaza ese archivo.
+const FLYER = '/assets/images/masajes-spa-en-tu-domo.webp';
+
 export const MassagesSection: React.FC<Props> = ({ onOpenBooking }) => {
   const { language } = useLanguage();
   const en = language === 'en';
@@ -44,6 +47,7 @@ export const MassagesSection: React.FC<Props> = ({ onOpenBooking }) => {
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [view, setView] = useState<number | null>(null);
+  const [showFlyer, setShowFlyer] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
   const handleFiles = async (files: FileList | null) => {
@@ -113,6 +117,25 @@ export const MassagesSection: React.FC<Props> = ({ onOpenBooking }) => {
             : 'Un masaje profesional de relajación para dos, en la comodidad de tu domo.'}
         </p>
       </div>
+
+      {/* Flyer "Spa en tu domo" (fixed image; tap to see it full screen) */}
+      <button
+        type="button"
+        onClick={() => setShowFlyer(true)}
+        className="block w-full max-w-xl mx-auto rounded-3xl overflow-hidden shadow-xl border border-slate-200 bg-white"
+        aria-label={en ? 'See the spa flyer full screen' : 'Ver el afiche del spa en pantalla completa'}
+      >
+        <img
+          src={FLYER}
+          alt={en
+            ? 'Spa in your dome: couples massage $280,000. Includes massage, spa decoration, music therapy, hot stones, aromatherapy, candles and incense, essential oils and a bottle of wine.'
+            : 'Spa en tu domo: masajes $280.000 por pareja. Incluye masaje, decoración spa, musicoterapia, piedras geotermales, aromaterapia, velas e incienso, aceites esenciales y botella de vino.'}
+          width={1200}
+          height={1312}
+          loading="eager"
+          className="w-full h-auto"
+        />
+      </button>
 
       {/* Menu card */}
       <div className="max-w-3xl mx-auto bg-white rounded-3xl border border-rose-100 shadow-lg overflow-hidden">
@@ -194,6 +217,18 @@ export const MassagesSection: React.FC<Props> = ({ onOpenBooking }) => {
           <p className="text-sm">Todavía no hay fotos de masajes. Súbelas con el botón de arriba.</p>
         </div>
       ) : null}
+
+      {/* Full-screen flyer */}
+      {showFlyer && (
+        <Portal>
+          <div className="fixed inset-0 z-[90] bg-slate-950/95 flex items-center justify-center p-4" onClick={() => setShowFlyer(false)} role="dialog" aria-modal="true">
+            <button type="button" onClick={() => setShowFlyer(false)} className="absolute top-4 right-4 p-2 rounded-full bg-white/10 text-white hover:bg-white/20" aria-label={en ? 'Close' : 'Cerrar'}>
+              <X className="w-6 h-6" />
+            </button>
+            <img src={FLYER} alt="" onClick={e => e.stopPropagation()} className="max-h-[calc(100dvh-2rem)] max-w-full rounded-xl object-contain" />
+          </div>
+        </Portal>
+      )}
 
       {/* Full-screen viewer */}
       {view !== null && photos[view] && (
