@@ -323,6 +323,12 @@ export function createApp(deps: AppDeps) {
           if (Object.keys(patch).length) await store.set("domes", dome.id, { ...dome, ...patch });
         }
         await store.set("meta", "amenities_v2", { id: "amenities_v2", at: sqlTime(now()) });
+      }).then(async () => {
+        // Ajuste único: video propio del domo 6 (Xue Sol), si todavía no tiene uno.
+        if (await store.get("meta", "dome6_video_v1")) return;
+        const dome6 = await store.get("domes", 6);
+        if (dome6 && !dome6.video_url) await store.set("domes", 6, { ...dome6, video_url: "/assets/videos/domo_6_user_video.mp4" });
+        await store.set("meta", "dome6_video_v1", { id: "dome6_video_v1", at: sqlTime(now()) });
       }).catch((err) => { migrating = null; throw err; });
     }
     return migrating;

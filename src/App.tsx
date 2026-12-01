@@ -6,6 +6,8 @@ import { Navbar } from './components/Navbar';
 import { HomePortal } from './components/HomePortal';
 import { LegalSection, readLegalParam } from './components/LegalView';
 import { CookieBanner } from './components/CookieBanner';
+import { EditModeBar } from './components/EditModeBar';
+import { setSiteEditMode } from './lib/useIsAdmin';
 import { MotionConfig, motion } from 'framer-motion';
 import { AdminUser } from './types';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
@@ -105,6 +107,7 @@ function AppContent() {
       <AdminDashboard
         user={adminUser}
         onLogout={() => { setAdminUser(null); signOut(auth).catch(() => {}); }}
+        onEditSite={() => { setSiteEditMode(true); setAdminUser(null); window.scrollTo(0, 0); }}
       />
       </Suspense>
     );
@@ -112,7 +115,8 @@ function AppContent() {
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 font-sans antialiased">
-      
+      <EditModeBar />
+
       {/* Navbar with Language Switcher */}
       <Navbar
         activeTab={activeTab}

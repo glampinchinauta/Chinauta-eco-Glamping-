@@ -61,7 +61,8 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
     1: '/assets/videos/domo_1_user_video.mp4',
     2: '/assets/videos/domo_2_user_video.mp4',
     3: '/assets/videos/domo_3_user_video.mp4',
-    5: '/assets/videos/domo_5_user_video.mp4'
+    5: '/assets/videos/domo_5_user_video.mp4',
+    6: '/assets/videos/domo_6_user_video.mp4'
   });
   const [videoError, setVideoError] = useState(false);
 
@@ -83,7 +84,8 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
             1: '/assets/videos/domo_1_user_video.mp4',
             2: '/assets/videos/domo_2_user_video.mp4',
             3: '/assets/videos/domo_3_user_video.mp4',
-            5: '/assets/videos/domo_5_user_video.mp4'
+            5: '/assets/videos/domo_5_user_video.mp4',
+            6: '/assets/videos/domo_6_user_video.mp4'
           };
           data.forEach((d: any) => {
             if (d.video_url) {

@@ -43,7 +43,7 @@ export const DomeMediaCard: React.FC<DomeMediaCardProps> = ({
     if (domeId === 1) {
       return defaultDomo1Video || '/assets/videos/domo_1_huitaca.mp4';
     }
-    if (domeId === 2 || domeId === 3 || domeId === 5) {
+    if (domeId === 2 || domeId === 3 || domeId === 5 || domeId === 6) {
       return `/assets/videos/domo_${domeId}_user_video.mp4`;
     }
     // High quality nature and glamping fallback video for other domes

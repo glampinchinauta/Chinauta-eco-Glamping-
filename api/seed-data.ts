@@ -86,7 +86,7 @@ export const SEED = {
       "features": "Jacuzzi privado de hidromasaje, Baño privado, 1 Cama King, Malla de descanso, Desayuno campesino incluido, Zona BBQ a gas, Parqueadero gratis, Fogata comunitaria (compartida con todo el glamping), Frigobar con gaseosas y bebidas alcohólicas + snacks (consumo aparte)",
       "policies": "Experiencia exclusiva para adultos y familias. Check-in: 3:00 PM.",
       "images": "[\"/assets/images/bochica_jacuzzi_deck_1790618019311.jpg\",\"/assets/images/chinauta_romantic_dome_night.jpg\",\"/assets/images/chinauta_deck_asoleadoras.jpg\",\"/assets/images/huitaca_deck_jacuzzi_1790621224807.jpg\"]",
-      "video_url": null
+      "video_url": "/assets/videos/domo_6_user_video.mp4"
     }
   ],
   "menu_items": [

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { LayoutDashboard, BedDouble, DollarSign, FileText, Shield, Settings, LogOut, Plus, TrendingUp, Utensils, Wallet, Activity, Sparkles, Percent, RefreshCw, Bell, PieChart as PieIcon } from 'lucide-react';
+import { LayoutDashboard, BedDouble, DollarSign, FileText, Shield, Settings, LogOut, Plus, TrendingUp, Utensils, Wallet, Activity, Sparkles, Percent, RefreshCw, Bell, Pencil, PieChart as PieIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { requestStaffNotificationPermission } from '../lib/firebase';
 import { PageFade, SegmentedTabs, Modal, fieldClass, labelClass, fmtCOP, Card, EmptyState, LoadingBlocks, CountUp } from './admin/ui';
@@ -93,9 +93,11 @@ const SECTIONS: {
 interface AdminDashboardProps {
   user: AdminUser;
   onLogout: () => void;
+  /** Opens the public site with the upload/delete buttons visible (edit mode). */
+  onEditSite?: () => void;
 }
 
-export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout }) => {
+export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout, onEditSite }) => {
   const { t } = useLanguage();
   // Recepción abre directo en Reservas; el administrador, en el resumen.
   const [activeMenu, setActiveMenu] = useState<ViewId>(user.role === 'RECEPCION' ? 'reservations' : 'dashboard');
@@ -513,6 +515,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout }
             <Bell className="w-3.5 h-3.5" />
             <span>Avisarme de nuevas reservas</span>
           </button>
+          {user.role !== 'RECEPCION' && onEditSite && (
+            <button
+              onClick={onEditSite}
+              className="mt-2 w-full py-2 px-3 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 text-amber-200 text-xs font-semibold flex items-center justify-center gap-2 transition-colors"
+            >
+              <Pencil className="w-3.5 h-3.5" />
+              <span>Editar fotos y videos del sitio</span>
+            </button>
+          )}
         </div>
       </aside>
 
@@ -528,6 +539,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout }
         <div className="flex items-center gap-2">
           <button onClick={reload} aria-label="Actualizar datos" className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center"><RefreshCw className={`w-5 h-5 ${loading ? 'animate-spin' : ''}`} /></button>
           <button onClick={() => requestStaffNotificationPermission(user.username)} aria-label="Avisarme de nuevas reservas" className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center"><Bell className="w-5 h-5 text-emerald-300" /></button>
+          {user.role !== 'RECEPCION' && onEditSite && (
+            <button onClick={onEditSite} aria-label="Editar fotos y videos del sitio" title="Editar fotos y videos del sitio" className="w-10 h-10 rounded-xl bg-amber-400/20 flex items-center justify-center"><Pencil className="w-5 h-5 text-amber-200" /></button>
+          )}
           <button onClick={onLogout} aria-label={t('admin.logout')} className="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center"><LogOut className="w-5 h-5" /></button>
         </div>
       </header>
