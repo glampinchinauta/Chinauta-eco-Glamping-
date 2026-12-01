@@ -191,15 +191,16 @@ const TermsContent: React.FC = () => (
         desglosados en el resumen antes de confirmar. Lo que aparece en el resumen es lo que pagas.
       </P>
       <P>
-        Descuento automático del 10% de lunes a jueves (no aplica en festivos). Los códigos promocionales tienen su propio
-        porcentaje y no se acumulan con el descuento automático: se aplica el mayor.
+        Descuento automático del 10% de lunes a jueves (no aplica en festivos). Los códigos promocionales suman su propio
+        porcentaje (5, 10 o 15%) a ese descuento automático. Los descuentos aplican sobre el alojamiento, las personas
+        adicionales, las mascotas y los extras; no sobre la comida.
       </P>
     </Section>
 
     <Section title="4. Llegada y salida">
       <P>
         Check-in: <Rich text="[PENDIENTE: hora de check-in; el sitio indica 3:00 p. m.]" />. Check-out:{' '}
-        <Rich text="[PENDIENTE: hora de check-out]" />. Pasadía: de 8:00 a. m. a 6:00 p. m., de lunes a jueves. Un domo con pasadía no se puede reservar ese día para una estadía que llegue o salga esa misma fecha.
+        <Rich text="[PENDIENTE: hora de check-out]" />. Pasadía: de 7:00 a. m. a 2:00 p. m., solo de lunes a jueves; no aplica en festivos (un lunes festivo cuenta como fin de semana). Un domo con pasadía no se puede reservar ese día para una estadía que llegue o salga esa misma fecha.
       </P>
     </Section>
 

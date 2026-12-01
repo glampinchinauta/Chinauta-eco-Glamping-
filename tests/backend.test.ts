@@ -8,6 +8,8 @@ import { FirestoreStore, MemoryStore } from "../api/store";
 import { FakeFirestore } from "./fake-firestore";
 import { FakeUploader } from "../api/uploads";
 import { googleEta } from "../api/trips";
+import { isColombianHoliday, getColombiaHolidays } from "../api/holidays";
+import { getColombiaHolidays as siteHolidays } from "../src/utils/colombiaHolidays";
 import { DEFAULT_MENU_ITEMS } from "../src/data/defaultMenu";
 
 const PROJECT = "proyecto-prueba";
@@ -58,6 +60,18 @@ function nextDay(dow: number, min: number, extraWeeks = 0): string {
   return d.toISOString().slice(0, 10);
 }
 const plus = (date: string, days: number) => new Date(new Date(`${date}T00:00:00Z`).getTime() + days * 86400000).toISOString().slice(0, 10);
+/** Like nextDay, but skips Colombian holidays (a holiday counts as weekend). */
+function workday(dow: number, min: number): string {
+  let d = nextDay(dow, min);
+  while (isColombianHoliday(d)) d = plus(d, 7);
+  return d;
+}
+/** The first holiday Monday at least 30 days ahead. */
+function holidayMonday(): string {
+  let d = nextDay(1, 30);
+  while (!isColombianHoliday(d)) d = plus(d, 7);
+  return d;
+}
 
 const consent = { terms: true, age: true, marketing: false };
 const guest = (n: number) => ({ name: `Huésped ${n}`, email: `huesped${n}@test.invalid`, phone: `300000${String(n).padStart(4, "0")}` });
@@ -145,20 +159,26 @@ test("dos noches cobran el doble y de lunes a jueves hay 10% de descuento", asyn
   assert.equal(w.total_amount, 315000);
   assert.match(w.notes, /Descuento 10%/);
 });
-test("los códigos promocionales se crean, validan y aplican (gana el mayor descuento)", async () => {
+test("los códigos promocionales se crean, validan y suman su porcentaje al 10% de entre semana", async () => {
   const create = await call("POST", "/api/promo-codes", { auth: admin(), body: { code: "amigo15", percent: 15 } });
   assert.equal(create.status, 200);
   assert.equal((await call("POST", "/api/promo-codes", { auth: admin(), body: { code: "AMIGO15", percent: 15 } })).status, 409, "duplicado");
   assert.equal((await call("POST", "/api/promo-codes", { auth: admin(), body: { code: "X", percent: 7 } })).status, 400, "porcentaje no permitido");
+  assert.equal((await call("POST", "/api/promo-codes", { auth: admin(), body: { code: "VEINTE", percent: 20 } })).status, 400, "solo 5, 10 o 15");
   assert.deepEqual((await call("GET", "/api/promo-codes/validate?code=AMIGO15")).data, { valid: true, code: "AMIGO15", percent: 15 });
   assert.equal((await call("GET", "/api/promo-codes/validate?code=NOEXISTE")).status, 404);
   const sat = nextDay(6, 250);
   const r = await book(2, sat, plus(sat, 1), { promo_code: "amigo15" });
   const rows = (await call("GET", "/api/reservations", { auth: admin() })).data;
   assert.equal(rows.find((x: any) => x.reservation_code === r.data.reservation_code).total_amount, 340000);
-  const mon = nextDay(1, 260);
-  const r2 = await book(2, mon, plus(mon, 1), { promo_code: "AMIGO15" }); // lunes 10% < código 15%
-  assert.equal((await call("GET", "/api/reservations", { auth: admin() })).data.find((x: any) => x.reservation_code === r2.data.reservation_code).total_amount, 340000);
+  const mon = workday(1, 260);
+  const r2 = await book(2, mon, plus(mon, 1), { promo_code: "AMIGO15" }); // lunes: 10% + código 15% = 25%
+  assert.equal((await call("GET", "/api/reservations", { auth: admin() })).data.find((x: any) => x.reservation_code === r2.data.reservation_code).total_amount, 300000);
+  assert.match(r2.data.summary, /Descuento 25% \(10% entre semana \+ 15% código AMIGO15\): -\$100\.000/);
+  // Lunes festivo: cuenta como fin de semana, solo aplica el código
+  const r3 = await book(2, holidayMonday(), plus(holidayMonday(), 1), { promo_code: "AMIGO15" });
+  assert.equal(r3.status, 200, r3.text);
+  assert.equal((await call("GET", "/api/reservations", { auth: admin() })).data.find((x: any) => x.reservation_code === r3.data.reservation_code).total_amount, 340000);
   // desactivar el código
   const id = (await call("GET", "/api/promo-codes", { auth: admin() })).data[0].id;
   assert.equal((await call("PUT", `/api/promo-codes/${id}`, { auth: admin(), body: { code: "AMIGO15", percent: 15, active: 0 } })).status, 200);
@@ -265,7 +285,7 @@ test("voy en camino: lee la ruta de Google y si Google falla devuelve null para 
   assert.equal(await googleEta({ lat: 4.6, lng: -74.08 }, { lat: 4.28, lng: -74.4 }, "llave", bad), null);
 });
 test("el pasadía cuesta $250.000 y bloquea ese día", async () => {
-  const thu = nextDay(4, 320);
+  const thu = workday(4, 320);
   const r = await book(3, thu, thu, { booking_type: "pasadia" });
   assert.equal(r.status, 200, r.text);
   const row = (await call("GET", "/api/reservations", { auth: admin() })).data.find((x: any) => x.reservation_code === r.data.reservation_code);
@@ -308,7 +328,7 @@ const availFor = async (q: string, dome: number) =>
   (await call("GET", `/api/availability?${q}`)).data.find((d: any) => d.id === dome);
 
 test("un pasadía confirmado bloquea el domo para estadías que llegan o salen ese día, y para otro pasadía", async () => {
-  const wed = nextDay(3, 560); // miércoles
+  const wed = workday(3, 560); // miércoles
   const pass = await book(5, wed, wed, { booking_type: "pasadia" });
   assert.equal(pass.status, 200, pass.text);
   assert.equal((await confirmRes(pass.data.reservation_id)).status, 200);
@@ -336,7 +356,7 @@ test("un pasadía confirmado bloquea el domo para estadías que llegan o salen e
 });
 
 test("una estadía confirmada bloquea el pasadía del día en que llega y del día en que sale", async () => {
-  const wed = nextDay(3, 600);
+  const wed = workday(3, 600);
   // Estadía de martes a miércoles en el domo 4: sale el miércoles a las 11 a.m.
   const stay = await book(4, plus(wed, -1), wed);
   assert.equal(stay.status, 200, stay.text);
@@ -350,8 +370,45 @@ test("una estadía confirmada bloquea el pasadía del día en que llega y del d�
   assert.equal((await book(4, wed, plus(wed, 1))).status, 200);
 });
 
+test("estadía de domingo a lunes: ese lunes no se puede pedir pasadía en ese domo (sale 11 a.m., el pasadía empieza 7 a.m.)", async () => {
+  const mon = workday(1, 700);
+  const sun = plus(mon, -1);
+  const stay = await book(1, sun, mon);
+  assert.equal(stay.status, 200, stay.text);
+  assert.equal((await confirmRes(stay.data.reservation_id)).status, 200);
+  const a = await availFor(`checkIn=${mon}&checkOut=${mon}&type=pasadia`, 1);
+  assert.equal(a.isAvailable, false);
+  assert.equal(a.reason, "Reservado");
+  assert.equal((await book(1, mon, mon, { booking_type: "pasadia" })).status, 409);
+  // Cualquier día: una estadía que termina en un día bloquea el pasadía de ese día
+  const tue = plus(mon, 1);
+  const stay2 = await book(2, mon, tue);
+  assert.equal((await confirmRes(stay2.data.reservation_id)).status, 200);
+  assert.equal((await book(2, tue, tue, { booking_type: "pasadia" })).status, 409, "martes, después de la estadía lunes-martes");
+  assert.equal((await book(2, mon, mon, { booking_type: "pasadia" })).status, 409, "lunes, el día que llega");
+  assert.equal((await book(1, tue, tue, { booking_type: "pasadia" })).status, 200, "el domo 1 queda libre el martes");
+});
+
+test("pasadía: solo de lunes a jueves y nunca en festivo (un lunes festivo cuenta como fin de semana)", async () => {
+  const fest = holidayMonday();
+  const r = await book(3, fest, fest, { booking_type: "pasadia" });
+  assert.equal(r.status, 400);
+  assert.match(r.data.error, /lunes a jueves.*festivos/);
+  const fri = workday(5, 720);
+  assert.equal((await book(3, fri, fri, { booking_type: "pasadia" })).status, 400, "viernes");
+  const tue = workday(2, 720);
+  assert.equal((await book(3, tue, tue, { booking_type: "pasadia" })).status, 200, "martes normal");
+});
+
+test("los festivos del servidor y del sitio coinciden", async () => {
+  for (const year of [2026, 2027, 2028, 2029, 2030]) {
+    assert.deepEqual([...getColombiaHolidays(year)].sort(), [...siteHolidays(year)].sort(), `año ${year}`);
+  }
+  assert.ok(isColombianHoliday("2026-12-08") && isColombianHoliday("2027-01-11"), "8 de diciembre y Reyes 2027 (lunes 11)");
+});
+
 test("al confirmar, administración no puede dejar un pasadía y una estadía chocando", async () => {
-  const wed = nextDay(3, 640);
+  const wed = workday(3, 640);
   const pass = await book(3, wed, wed, { booking_type: "pasadia" });
   const stay = await book(3, wed, plus(wed, 2)); // pendientes: las dos se aceptan
   assert.equal(pass.status, 200, pass.text);
@@ -363,7 +420,7 @@ test("al confirmar, administración no puede dejar un pasadía y una estadía ch
   // Se guarda el tipo en la reserva y el resumen dice el horario
   const row = (await call("GET", "/api/reservations", { auth: admin() })).data.find((x: any) => x.id === pass.data.reservation_id);
   assert.equal(row.booking_type, "pasadia");
-  assert.match(pass.data.summary, /Pasadía \(8:00 a\.m\. a 6:00 p\.m\.\)/);
+  assert.match(pass.data.summary, /Pasadía \(7:00 a\.m\. a 2:00 p\.m\.\)/);
 });
 
 test("los domos muestran fogata comunitaria (no propia) y frigobar con bebidas y snacks", async () => {

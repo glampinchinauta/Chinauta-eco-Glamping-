@@ -12,6 +12,7 @@ import { sqlTime, type Row, type Store } from "./store.js";
 import type { Uploader } from "./uploads.js";
 import { SEED } from "./seed-data.js";
 import { notifyReservation } from "./notify.js";
+import { isColombianHoliday } from "./holidays.js";
 import { buildBookingSummary, clipText, parseDetails, type BookingDetails } from "./summary.js";
 import {
   ARRIVAL_KM, CLEARED_TRIP_LOCATION, GOOGLE_MIN_INTERVAL_MS, TRIP_EXPIRE_MS,
@@ -32,7 +33,14 @@ export interface AppDeps {
 
 // Version of the terms and privacy text shown to the guest (see src/config/legal.ts). Change it when the text changes.
 export const LEGAL_TERMS_VERSION = "2026-11-12";
-const PROMO_PERCENTS = [5, 10, 15, 20];
+// Promo codes add 5, 10 or 15% on top of the 10% weekday discount (the administrator picks one per code).
+export const PROMO_PERCENTS = [5, 10, 15];
+export const WEEKDAY_DISCOUNT_PERCENT = 10;
+/** Monday to Thursday and not a Colombian holiday (a holiday Monday counts as weekend). */
+export function isWeekdayDate(date: string): boolean {
+  const day = new Date(`${date}T00:00:00Z`).getUTCDay(); // 0 = Sun ... 6 = Sat
+  return day >= 1 && day <= 4 && !isColombianHoliday(date);
+}
 // Amenities shared by every dome (texts used by the one-time data fix and the seed data).
 export const FIRE_PIT_FEATURE = "Fogata comunitaria (compartida con todo el glamping)";
 export const MINIBAR_FEATURE = "Frigobar con gaseosas y bebidas alcohólicas + snacks (consumo aparte)";
@@ -57,13 +65,17 @@ const NOT_BLOCKING = ["Pendiente", "Pendiente de pago", "Cancelada", "Completada
 const isBlocking = (status: string) => !NOT_BLOCKING.includes(status);
 
 // ---------- When a dome is occupied (by the hour) ----------
-// Stay: from check-in day 3:00 p.m. to check-out day 11:00 a.m.  Day pass: that day 8:00 a.m. to 6:00 p.m.
-// So a day pass blocks a stay that arrives that day (3 p.m. < 6 p.m.) and a stay that leaves that day (11 a.m. > 8 a.m.),
-// while a stay that leaves at 11 a.m. and another that arrives at 3 p.m. the same day do not clash.
+// Stay: from check-in day 3:00 p.m. to check-out day 11:00 a.m.
+// Day pass: guests are there 7:00 a.m. to 2:00 p.m. (Mon–Thu, not on holidays); the dome then needs cleaning,
+// so it stays blocked until 4:00 p.m. That keeps the rule the owner asked for: a day pass blocks a stay that
+// arrives that day (3 p.m. < 4 p.m.) and a stay that leaves that day (11 a.m. > 7 a.m.), while a stay that leaves
+// at 11 a.m. and another that arrives at 3 p.m. the same day do not clash.
 export const STAY_CHECKIN_HOUR = 15;
 export const STAY_CHECKOUT_HOUR = 11;
-export const DAYPASS_START_HOUR = 8;
-export const DAYPASS_END_HOUR = 18;
+export const DAYPASS_START_HOUR = 7;
+export const DAYPASS_GUEST_END_HOUR = 14;
+export const DAYPASS_END_HOUR = 16; // 2 p.m. + cleaning
+export const DAYPASS_HOURS_LABEL = "7:00 a.m. a 2:00 p.m.";
 const atHour = (date: string, hour: number) => Date.parse(`${date}T00:00:00Z`) + hour * 3600000;
 const plusDays = (date: string, days: number) => new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
 const dayBefore = (date: string) => plusDays(date, -1);
@@ -336,16 +348,15 @@ export function createApp(deps: AppDeps) {
   };
 
   // ---------- Discount rule ----------
-  // Mon–Thu check-in gets 10%; a valid promo code gives 5/10/15/20%. The higher one applies.
+  // Mon–Thu check-in (not a Colombian holiday) gets 10%. A valid promo code ADDS its own 5/10/15% on top.
   async function computeDiscount(read: { list: Store["list"] }, checkIn: string, subtotal: number, promoCode?: string) {
-    const day = new Date(`${checkIn}T00:00:00Z`).getUTCDay(); // 0 = Sun ... 6 = Sat
-    const weekdayPct = day >= 1 && day <= 4 ? 10 : 0;
+    const weekdayPct = isWeekdayDate(checkIn) ? WEEKDAY_DISCOUNT_PERCENT : 0;
     let promoPct = 0;
     if (promoCode && String(promoCode).trim()) {
       const [row] = await read.list("promo_codes", { where: { code: String(promoCode).trim().toUpperCase() } });
-      if (row && Number(row.active) === 1) promoPct = Number(row.percent);
+      if (row && Number(row.active) === 1) promoPct = Number(row.percent) || 0;
     }
-    const percent = Math.max(weekdayPct, promoPct);
+    const percent = Math.min(90, weekdayPct + promoPct);
     return { percent, amount: Math.round((subtotal * percent) / 100), weekdayPct, promoPct };
   }
 
@@ -376,7 +387,7 @@ export function createApp(deps: AppDeps) {
       const cleanCode = String(code || "").trim().toUpperCase();
       const pct = Number(percent);
       if (!cleanCode || !PROMO_PERCENTS.includes(pct)) {
-        return res.status(400).json({ error: "Código obligatorio y porcentaje de 5, 10, 15 o 20." });
+        return res.status(400).json({ error: "Código obligatorio y porcentaje de 5, 10 o 15." });
       }
       const activeFlag = active === 0 ? 0 : 1;
       const result = await store.transaction(async (tx) => {
@@ -1069,6 +1080,10 @@ export function createApp(deps: AppDeps) {
     // No bookings in the past (Colombia time).
     const todayBogota = now().toLocaleDateString("en-CA", { timeZone: "America/Bogota" });
     if (check_in < todayBogota) return res.status(400).json({ error: "La fecha de entrada no puede ser anterior a hoy." });
+    // Day pass: Monday to Thursday only; a holiday (for example a holiday Monday) counts as weekend.
+    if (isDayPass && !isWeekdayDate(check_in)) {
+      return res.status(400).json({ error: `El pasadía es solo de lunes a jueves (${DAYPASS_HOURS_LABEL}) y no aplica en festivos. Elige otra fecha.` });
+    }
     // Decoration: occasion, recipient name and message are required.
     const hasDecor = !!(addons?.decorVip || addons?.decorBasic);
     const decorOccasion = hasDecor ? DECOR_OCCASIONS[String(decor_occasion || "")] : undefined;
@@ -1147,7 +1162,7 @@ export function createApp(deps: AppDeps) {
         ];
         // Full booking detail, stored with the reservation so the admin panel and WhatsApp show exactly what was ordered.
         const bookingDetails: BookingDetails & Record<string, unknown> = {
-          booking_type: isDayPass ? "Pasadía (8:00 a.m. a 6:00 p.m.)" : "Hospedaje",
+          booking_type: isDayPass ? `Pasadía (${DAYPASS_HOURS_LABEL})` : "Hospedaje",
           dome_name: dome.name,
           dome_capacity: dome.capacity,
           check_in,
@@ -1169,6 +1184,8 @@ export function createApp(deps: AppDeps) {
           food_fee: foodFee,
           promo_code: promo_code ? String(promo_code).trim().toUpperCase() : "",
           discount_percent: discount.percent,
+          weekday_percent: discount.weekdayPct,
+          promo_percent: discount.promoPct,
           discount_amount: discount.amount,
           total: finalTotal,
           deposit_percent: DEPOSIT_PERCENT,
@@ -1190,8 +1207,8 @@ export function createApp(deps: AppDeps) {
         const wanted = occupancy(isDayPass ? "pasadia" : "estadia", check_in, check_out);
         if (sameDome.some((r) => isBlocking(r.status) && clashes(r, wanted))) {
           return { status: 409, error: isDayPass
-            ? "Este domo no está libre ese día (tiene una estadía o un pasadía entre las 8:00 a.m. y las 6:00 p.m.). Elige otro domo u otra fecha."
-            : "Este domo ya no está disponible para las fechas seleccionadas (puede tener un pasadía ese día hasta las 6:00 p.m.). Elige otro domo o cambia las fechas." };
+            ? "Este domo no está libre ese día (tiene una estadía o un pasadía ese día). Elige otro domo u otra fecha."
+            : "Este domo ya no está disponible para las fechas seleccionadas (puede tener un pasadía ese día). Elige otro domo o cambia las fechas." };
         }
 
         // 3. Check maintenance blocks
@@ -1685,7 +1702,8 @@ export function createApp(deps: AppDeps) {
       const systemInstruction = `Eres el Asistente Virtual Inteligente de "Eco Glamping Chinauta", un exclusivo centro de glamping ubicado en Chinauta / Fusagasugá, Cundinamarca, Colombia.
     Cuentas con 6 domos ecológicos de lujo: Huitaca, Bochica, Bachué, Luna Chía, Chiminichagua y Xue Sol.
     Ofreces experiencias de desconexión, naturaleza, jacuzzis privados, mallas de descanso, gastronomía local y avistamiento de estrellas.
-    PASADÍA: de 8:00 a.m. a 6:00 p.m., de lunes a jueves, $250.000 COP. Estadía: llegada 3:00 p.m., salida 11:00 a.m.
+    PASADÍA: de 7:00 a.m. a 2:00 p.m., solo de lunes a jueves (no aplica en festivos; un lunes festivo cuenta como fin de semana), $250.000 COP. DESCUENTOS: 10% automático de lunes a jueves (no en festivos); un código promocional suma 5, 10 o 15% adicional. Estadía: llegada 3:00 p.m., salida 11:00 a.m.
+    LLEGADA: se camina 10 a 15 minutos por un sendero ecológico en buen estado hasta el domo; los domos están separados 100 a 150 metros entre sí para dar privacidad. Menciónalo siempre que pregunten por la llegada o el acceso.
     FOGATA: ningún domo tiene fogata propia. Hay una sola fogata comunitaria, compartida por todos los huéspedes del glamping.
     FRIGOBAR: cada domo tiene un frigobar (nevera pequeña) con gaseosas, bebidas alcohólicas y snacks; todo es consumo aparte. BAR: el glamping vende cerveza, aguardiente, ron, vino y champaña (consumo aparte; precios por WhatsApp). Los huéspedes no necesitan traer bebidas.
 

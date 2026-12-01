@@ -23,12 +23,12 @@ const easterSunday = (year: number): Date => {
   return new Date(Date.UTC(year, month - 1, day));
 };
 
-// Ley Emiliani: lunes se queda; martes y miércoles pasan al lunes anterior; jueves a domingo pasan al lunes siguiente.
+// Ley Emiliani: si no cae en lunes, el festivo pasa al lunes siguiente (ej. Reyes 2026: martes 6 -> lunes 12 de enero).
 const moveToMonday = (d: Date): Date => {
   const dow = d.getUTCDay(); // 0 = domingo ... 6 = sábado
   let offset = 0;
-  if (dow === 2) offset = -1;
-  else if (dow === 3) offset = -2;
+  if (dow === 2) offset = 6;
+  else if (dow === 3) offset = 5;
   else if (dow === 4) offset = 4;
   else if (dow === 5) offset = 3;
   else if (dow === 6) offset = 2;

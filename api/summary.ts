@@ -21,6 +21,8 @@ export interface BookingDetails {
   food_fee?: number;
   promo_code?: string;
   discount_percent?: number;
+  weekday_percent?: number;
+  promo_percent?: number;
   discount_amount?: number;
   customer_notes?: string;
   deposit_percent?: number;
@@ -103,7 +105,13 @@ export function buildBookingSummary(input: {
     if (det.food_fee) lines.push(`Comida: ${formatCOP(det.food_fee)}`);
     if (det.bbq_fee) lines.push(`Zona BBQ: ${formatCOP(det.bbq_fee)}`);
     if ((det.discount_amount || 0) > 0) {
-      lines.push(`Descuento ${det.discount_percent}%${det.promo_code ? ` (código ${det.promo_code})` : ""}: -${formatCOP(det.discount_amount)}`);
+      // Both discounts add up: 10% weekday + the promo code's own percent.
+      const parts = [
+        det.weekday_percent ? `${det.weekday_percent}% entre semana` : "",
+        det.promo_percent ? `${det.promo_percent}% código ${det.promo_code}` : "",
+      ].filter(Boolean);
+      const detail = parts.length > 1 ? ` (${parts.join(" + ")})` : (det.promo_code ? ` (código ${det.promo_code})` : "");
+      lines.push(`Descuento ${det.discount_percent}%${detail}: -${formatCOP(det.discount_amount)}`);
     }
   }
   lines.push(`TOTAL: ${formatCOP(r.total_amount)}`);

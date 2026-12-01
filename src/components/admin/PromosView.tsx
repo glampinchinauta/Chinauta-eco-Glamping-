@@ -17,7 +17,8 @@ interface Props {
   onToggle: (promo: PromoCode) => void;
 }
 
-const PERCENTS = [5, 10, 15, 20];
+// Adicional al 10% de entre semana. El servidor acepta los mismos valores (api/app.ts PROMO_PERCENTS).
+const PERCENTS = [5, 10, 15];
 
 export const PromosView: React.FC<Props> = ({ promos, ready, onCreate, onToggle }) => {
   const [code, setCode] = useState('');
@@ -40,7 +41,7 @@ export const PromosView: React.FC<Props> = ({ promos, ready, onCreate, onToggle 
         <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0"><CalendarDays className="w-5 h-5" /></div>
         <div className="text-sm text-slate-700 space-y-1">
           <p className="font-semibold text-slate-900">Así funcionan los descuentos</p>
-          <p>Toda reserva que <strong>llega de lunes a jueves</strong> tiene <strong>10% de descuento automático</strong>. Si además se usa un código, se aplica <strong>el mayor</strong> de los dos (no se suman). El descuento es solo sobre el domo, personas extra, mascotas y extras, no sobre la comida.</p>
+          <p>Toda reserva que <strong>llega de lunes a jueves</strong> tiene <strong>10% de descuento automático</strong>. Cada código <strong>suma su propio porcentaje</strong> (5, 10 o 15%) a ese 10%: por ejemplo, un código del 15% entre semana da 25%, y el fin de semana o un festivo da solo el 15% del código. El descuento es solo sobre el domo, personas extra, mascotas y extras, no sobre la comida.</p>
         </div>
       </Card>
 
@@ -89,8 +90,8 @@ export const PromosView: React.FC<Props> = ({ promos, ready, onCreate, onToggle 
               <input id="promo-code" required value={code} onChange={e => setCode(e.target.value.toUpperCase().replace(/\s/g, ''))} placeholder="Ej. NAVIDAD" maxLength={20} className={`${fieldClass} font-mono uppercase`} autoComplete="off" />
             </div>
             <div>
-              <span className={labelClass}>Descuento</span>
-              <div className="grid grid-cols-4 gap-2">
+              <span className={labelClass}>Descuento adicional</span>
+              <div className="grid grid-cols-3 gap-2">
                 {PERCENTS.map(p => (
                   <button key={p} type="button" onClick={() => setPercent(p)} aria-pressed={percent === p}
                     className={`h-11 rounded-2xl border text-sm font-bold transition-colors ${percent === p ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}>

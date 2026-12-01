@@ -18,6 +18,7 @@ import { ResponsivePicture } from './ResponsivePicture';
 import { getDomeImages, DEFAULT_DOMES } from '../utils/domeImages';
 import { useLanguage } from '../context/LanguageContext';
 import { BarSection } from './BarSection';
+import { WalkNotice } from './WalkNotice';
 import { motion, useScroll, useSpring, useTransform, type Variants } from 'framer-motion';
 import { Reveal, RevealGroup, RevealItem } from './motion/Reveal';
 import { getResponsiveImageData } from '../utils/imageUtils';
@@ -403,6 +404,8 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
                 <span>{language === 'en' ? 'Internal ecological trails' : 'Senderos ecológicos internos'}</span>
               </div>
             </div>
+            <WalkNotice />
+
             <div className="pt-4">
               <button
                 onClick={() => onNavigateTab('contact')}

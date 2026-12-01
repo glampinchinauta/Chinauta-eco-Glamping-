@@ -3,10 +3,11 @@ import { HelpCircle, ChevronDown, Sparkles, MessageCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '../context/LanguageContext';
 import { useDynamicSEO } from '../utils/seoConfig';
+import { WALK_TEXT_EN, WALK_TEXT_ES } from './WalkNotice';
 
 export const FAQSection: React.FC = () => {
   useDynamicSEO('faq');
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   const faqs = [
@@ -33,6 +34,10 @@ export const FAQSection: React.FC = () => {
     {
       q: t('faq.item6_q'),
       a: t('faq.item6_a')
+    },
+    {
+      q: language === 'en' ? 'Do I have to walk to the dome?' : '¿Hay que caminar para llegar al domo?',
+      a: language === 'en' ? WALK_TEXT_EN : WALK_TEXT_ES,
     }
   ];
 

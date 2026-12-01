@@ -7,6 +7,7 @@ import { useLanguage } from '../context/LanguageContext';
 import { readJson } from '../utils/api';
 import { CHINAUTA_MENU_ITEMS } from './FoodMenuSection';
 import { isColombianHoliday } from '../utils/colombiaHolidays';
+import { WalkNotice } from './WalkNotice';
 import { auth } from '../lib/firebase';
 import {
   whatsappLink, MASSAGE_PRICES, MASSAGE_TYPE_LABELS, MASSAGE_THERAPIST_LABELS, MASSAGE_PHOTOS, DEPOSIT_PERCENT,
@@ -440,11 +441,14 @@ export const BookingWizardModal: React.FC<BookingWizardModalProps> = ({
   // Festivos de Colombia se cobran como fin de semana (sin descuento entre semana).
   const isWeekday = checkInDayOfWeek >= 1 && checkInDayOfWeek <= 4 && !isColombianHoliday(checkIn);
 
-  // Mon–Thu: 10% fixed. A valid promo code gives 5/10/15%. The higher of the two applies (same rule as the server).
+  // Mon–Thu (not a holiday): 10% fixed. A valid promo code ADDS its own 5/10/15% (same rule as the server).
   const weekdayDiscountPercent = isWeekday ? 10 : 0;
-  const effectiveDiscountPercent = Math.max(weekdayDiscountPercent, appliedPromo?.percent || 0);
+  const promoDiscountPercent = appliedPromo?.percent || 0;
+  const effectiveDiscountPercent = Math.min(90, weekdayDiscountPercent + promoDiscountPercent);
 
   const discountAmount = Math.round((subtotal * effectiveDiscountPercent) / 100); // same rounding as the server
+  // What the code alone saves (shown under the code box).
+  const promoSavings = Math.round((subtotal * promoDiscountPercent) / 100);
   // Food is charged separately: it is added after the discount and is not discounted.
   const foodTotal = menuItems.reduce(
     (sum, i) => sum + (Number(i.price) || 0) * (foodChoices[String(i.id)]?.qty || 0),
@@ -459,8 +463,9 @@ export const BookingWizardModal: React.FC<BookingWizardModalProps> = ({
 
   const validateStep2 = () => {
     if (bookingType === 'pasadia') {
+      // Monday to Thursday only; a holiday (for example a holiday Monday) counts as weekend.
       const dayOfWeek = new Date(`${checkIn}T00:00:00`).getDay();
-      if (dayOfWeek === 0 || dayOfWeek === 5 || dayOfWeek === 6) {
+      if (dayOfWeek === 0 || dayOfWeek === 5 || dayOfWeek === 6 || isColombianHoliday(checkIn)) {
         setErrorMsg(t('wizard.daypass_restriction_err'));
         return false;
       }
@@ -620,6 +625,8 @@ export const BookingWizardModal: React.FC<BookingWizardModalProps> = ({
                   <span className="text-xs font-bold text-teal-700">{t('wizard.daypass_badge')}</span>
                 </div>
               </div>
+
+              <WalkNotice />
             </div>
           )}
 
@@ -1356,25 +1363,31 @@ export const BookingWizardModal: React.FC<BookingWizardModalProps> = ({
                 {promoMsg && (
                   <p className={`mt-1 text-xs font-medium ${appliedPromo ? 'text-emerald-700' : 'text-red-600'}`}>{promoMsg}</p>
                 )}
-                {appliedPromo && (appliedPromo.percent > weekdayDiscountPercent ? (
-                  <div className="mt-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2 text-emerald-900">
-                      <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <span className="text-sm font-semibold">
+                {appliedPromo && (
+                  <div className="mt-2 p-3 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1.5 text-emerald-900">
+                    <div className="flex items-center justify-between gap-3">
+                      <span className="flex items-center gap-2 text-sm font-semibold">
+                        <Sparkles className="w-4 h-4 text-emerald-600 shrink-0" />
                         {language === 'en'
-                          ? `You save with ${appliedPromo.code} (${appliedPromo.percent}%)`
-                          : `Te ahorras con ${appliedPromo.code} (${appliedPromo.percent}%)`}
+                          ? `Code ${appliedPromo.code} (+${appliedPromo.percent}%)`
+                          : `Código ${appliedPromo.code} (+${appliedPromo.percent}%)`}
                       </span>
+                      <span className="text-sm font-bold whitespace-nowrap">-${promoSavings.toLocaleString('es-CO')}</span>
                     </div>
-                    <span className="text-lg font-black text-emerald-700 whitespace-nowrap">${discountAmount.toLocaleString('es-CO')}</span>
+                    {weekdayDiscountPercent > 0 && (
+                      <div className="flex items-center justify-between gap-3 text-xs">
+                        <span>{language === 'en' ? `Weekday discount (${weekdayDiscountPercent}%)` : `Descuento entre semana (${weekdayDiscountPercent}%)`}</span>
+                        <span className="font-semibold whitespace-nowrap">-${(discountAmount - promoSavings).toLocaleString('es-CO')}</span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between gap-3 pt-1.5 border-t border-emerald-200">
+                      <span className="text-sm font-bold">
+                        {language === 'en' ? `You save in total (${effectiveDiscountPercent}%)` : `Te ahorras en total (${effectiveDiscountPercent}%)`}
+                      </span>
+                      <span className="text-lg font-black text-emerald-700 whitespace-nowrap">${discountAmount.toLocaleString('es-CO')}</span>
+                    </div>
                   </div>
-                ) : (
-                  <p className="mt-2 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs font-medium text-amber-900">
-                    {language === 'en'
-                      ? `You already have ${weekdayDiscountPercent}% off for staying on a weekday (you save $${discountAmount.toLocaleString('es-CO')}). Discounts don't stack, so the code adds nothing more.`
-                      : `Ya tienes ${weekdayDiscountPercent}% por reservar entre semana (te ahorras $${discountAmount.toLocaleString('es-CO')}). Los descuentos no se suman, así que el código no da un ahorro extra.`}
-                  </p>
-                ))}
+                )}
               </div>
 
               {/* Payment Methods */}
@@ -1407,6 +1420,9 @@ export const BookingWizardModal: React.FC<BookingWizardModalProps> = ({
                   </div>
                 ))}
               </div>
+
+              {/* Reminder right before confirming: there is a short walk to the dome. */}
+              <WalkNotice />
 
               {/* Consent: every box starts unchecked. Terms and age are required; marketing is optional. */}
               <div className="space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
@@ -1473,7 +1489,7 @@ export const BookingWizardModal: React.FC<BookingWizardModalProps> = ({
               <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-left space-y-2.5 text-xs">
                 <div className="flex justify-between"><span className="text-slate-500">{t('wizard.summary_type')}</span><span className="font-bold uppercase text-slate-900">{bookingType}</span></div>
                 <div className="flex justify-between"><span className="text-slate-500">{t('wizard.summary_dome')}</span><span className="font-bold text-slate-900">{selectedDome?.name}</span></div>
-                <div className="flex justify-between"><span className="text-slate-500">{t('wizard.summary_date')}</span><span className="font-bold text-slate-900">{checkIn} {bookingType === 'estadia' ? `${language === 'en' ? 'to' : 'al'} ${checkOut}` : '(8am - 6pm)'}</span></div>
+                <div className="flex justify-between"><span className="text-slate-500">{t('wizard.summary_date')}</span><span className="font-bold text-slate-900">{checkIn} {bookingType === 'estadia' ? `${language === 'en' ? 'to' : 'al'} ${checkOut}` : '(7am - 2pm)'}</span></div>
                 <div className="flex justify-between"><span className="text-slate-500">{t('wizard.summary_guests')}</span><span className="font-bold text-slate-900">{guests} {t('domes.people')}</span></div>
                 {extraPersons > 0 && <div className="flex justify-between"><span className="text-slate-500">{t('wizard.summary_extra_persons')}</span><span className="font-bold text-slate-900">+{extraPersons} (${extraPersonsFee.toLocaleString('es-CO')})</span></div>}
                 {hasPet && <div className="flex justify-between"><span className="text-slate-500">{t('wizard.summary_pets')}</span><span className="font-bold text-slate-900">+{petCount} (${petsFee.toLocaleString('es-CO')})</span></div>}
