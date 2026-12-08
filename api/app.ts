@@ -100,7 +100,7 @@ const clashes = (r: Record<string, any>, [start, end]: [number, number]) => {
 // Abono mínimo para apartar: 30% del total. Medios de pago aceptados por ahora.
 export const DEPOSIT_PERCENT = 30;
 export const depositFor = (total: number) => Math.ceil((Number(total) || 0) * DEPOSIT_PERCENT / 100);
-const PAYMENT_METHODS = ["Nequi", "Daviplata"] as const;
+const PAYMENT_METHODS = ["Nequi", "Daviplata", "Banco Caja Social", "Bre-B"] as const;
 // Máximo de personas por domo. "capacity" son las personas incluidas en el precio; las que pasan de ahí pagan
 // persona adicional. Si el domo no tiene "max_guests", recibe hasta 3 (lo normal en el glamping).
 export const DEFAULT_MAX_GUESTS = 3;

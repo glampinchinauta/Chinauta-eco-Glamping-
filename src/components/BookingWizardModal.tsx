@@ -295,7 +295,7 @@ export const BookingWizardModal: React.FC<BookingWizardModalProps> = ({
   }, [name, phone, phoneCountry, whatsapp, email, documentId]);
 
   // Payment method
-  const [paymentMethod, setPaymentMethod] = useState<'Nequi' | 'Daviplata'>('Nequi');
+  const [paymentMethod, setPaymentMethod] = useState<'Nequi' | 'Daviplata' | 'Banco Caja Social' | 'Bre-B'>('Nequi');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [confirmedCode, setConfirmedCode] = useState('');
@@ -1411,6 +1411,8 @@ export const BookingWizardModal: React.FC<BookingWizardModalProps> = ({
                 {([
                   { id: 'Nequi', title: 'Nequi' },
                   { id: 'Daviplata', title: 'Daviplata' },
+                  { id: 'Banco Caja Social', title: 'Banco Caja Social' },
+                  { id: 'Bre-B', title: 'Llave Bre-B' },
                 ] as const).map(method => (
                   <div
                     key={method.id}
@@ -1423,6 +1425,18 @@ export const BookingWizardModal: React.FC<BookingWizardModalProps> = ({
                     <span className="font-bold text-slate-900 text-xs">{method.title}</span>
                   </div>
                 ))}
+                {paymentMethod === 'Banco Caja Social' && (
+                  <div className="rounded-xl border border-slate-200 bg-white p-3.5 text-sm text-slate-900 space-y-1">
+                    <p className="font-bold">{language === 'en' ? 'Bank transfer' : 'Transferencia bancaria'}</p>
+                    <p>Banco Caja Social · {language === 'en' ? 'Account' : 'Cuenta'}: <strong className="font-mono">24157486380</strong></p>
+                  </div>
+                )}
+                {paymentMethod === 'Bre-B' && (
+                  <div className="rounded-xl border border-slate-200 bg-white p-3.5 text-sm text-slate-900 space-y-1">
+                    <p className="font-bold">{language === 'en' ? 'Bre-B payment' : 'Pago con Bre-B'}</p>
+                    <p>{language === 'en' ? 'Key' : 'Llave'}: <strong className="font-mono">@amigo1069726441</strong></p>
+                  </div>
+                )}
               </div>
 
               {/* Reminder right before confirming: there is a short walk to the dome. */}

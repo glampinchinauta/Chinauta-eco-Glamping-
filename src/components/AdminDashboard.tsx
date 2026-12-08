@@ -1450,7 +1450,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout, 
               <div>
                 <span className={labelClass}>Método de pago</span>
                 <div className="grid grid-cols-2 gap-2">
-                  {['Nequi', 'Daviplata'].map(m => (
+                  {['Nequi', 'Daviplata', 'Banco Caja Social', 'Bre-B'].map(m => (
                     <button
                       key={m} type="button" onClick={() => setPayMethod(m)} aria-pressed={payMethod === m}
                       className={`h-11 rounded-2xl border text-sm font-semibold transition-colors ${payMethod === m ? 'border-emerald-500 bg-emerald-50 text-emerald-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}
