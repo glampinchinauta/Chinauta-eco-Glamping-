@@ -10,6 +10,7 @@ import { isColombianHoliday } from '../utils/colombiaHolidays';
 import { WalkNotice } from './WalkNotice';
 import { useMassagePhotos } from './MassagesSection';
 import { auth } from '../lib/firebase';
+import { useBackButton } from '../utils/backButton';
 import {
   whatsappLink, MASSAGE_PRICES, MASSAGE_TYPE_LABELS, MASSAGE_THERAPIST_LABELS, MASSAGE_PHOTOS, DEPOSIT_PERCENT,
   type MassageType, type MassageTherapist,
@@ -354,6 +355,15 @@ export const BookingWizardModal: React.FC<BookingWizardModalProps> = ({
       setLoadingAvailability(false);
     }
   };
+
+  // Un paso atrás dentro de la reserva (lo usan el botón "Atrás" de la pantalla y el "atrás" del celular).
+  const goBackOneStep = () => setStep(prev => prev - 1);
+  // "Atrás" del celular: retrocede un paso; en el primer paso (o al terminar) cierra la ventana; nunca saca del sitio.
+  useBackButton(isOpen, onClose, () => {
+    if (submitting) return true; // se está enviando la reserva: no hacer nada
+    if (step > 1 && step < DONE_STEP) { goBackOneStep(); return true; }
+    return false;
+  });
 
   if (!isOpen) return null;
 
@@ -1582,7 +1592,7 @@ export const BookingWizardModal: React.FC<BookingWizardModalProps> = ({
         <div className="shrink-0 p-3 sm:p-6 bg-slate-50 border-t border-slate-200 flex flex-row items-stretch sm:items-center justify-between gap-2 sm:gap-3">
           {step > 1 && step < DONE_STEP ? (
             <button
-              onClick={() => setStep(prev => prev - 1)}
+              onClick={goBackOneStep}
               className="shrink-0 px-4 sm:px-5 py-2.5 rounded-xl border border-slate-300 font-medium text-slate-700 hover:bg-slate-100 flex items-center justify-center space-x-2 text-sm cursor-pointer"
             >
               <ArrowLeft className="w-4 h-4" />

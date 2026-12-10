@@ -3,6 +3,7 @@ import { X, Shield, LogIn } from 'lucide-react';
 import { AdminUser } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { auth } from '../lib/firebase';
+import { useBackButton } from '../utils/backButton';
 import {
   GoogleAuthProvider, getRedirectResult, signInWithPopup, signInWithRedirect, signOut, type User,
   signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail,
@@ -96,6 +97,9 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ isOpen, onClos
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // "Atrás" del celular cierra esta ventana en vez de sacar al visitante del sitio.
+  useBackButton(isOpen, onClose);
 
   if (!isOpen) return null;
 

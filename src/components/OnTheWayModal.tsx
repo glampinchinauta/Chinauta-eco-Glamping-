@@ -3,6 +3,7 @@ import { X, Navigation, MapPin, CheckCircle2, AlertTriangle, MessageCircle, Load
 import { useLanguage } from '../context/LanguageContext';
 import { readJson } from '../utils/api';
 import { whatsappLink } from '../config/business';
+import { useBackButton } from '../utils/backButton';
 
 /**
  * "Voy en camino": el día de llegada el huésped comparte su ubicación mientras esta página
@@ -137,6 +138,9 @@ export const OnTheWayModal: React.FC<Props> = ({ isOpen, onClose, initialCode = 
     document.addEventListener('visibilitychange', onVisible);
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [phase]);
+
+  // "Atrás" del celular cierra esta ventana en vez de sacar al visitante del sitio.
+  useBackButton(isOpen, onClose);
 
   if (!isOpen) return null;
 
