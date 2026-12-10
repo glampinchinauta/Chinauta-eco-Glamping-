@@ -4,6 +4,7 @@ import { Reservation } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { AccountPanel } from './AccountPanel';
 import { readJson } from '../utils/api';
+import { useBackButton } from '../utils/backButton';
 
 interface MyReservationsModalProps {
   isOpen: boolean;
@@ -25,6 +26,9 @@ export const MyReservationsModal: React.FC<MyReservationsModalProps> = ({ isOpen
   const [reservations, setReservations] = useState<Reservation[]>([]);
   const [searched, setSearched] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  // "Atrás" del celular cierra esta ventana en vez de sacar al visitante del sitio.
+  useBackButton(isOpen, onClose);
 
   if (!isOpen) return null;
 

@@ -7,6 +7,7 @@ const runs: { name: string; file: string; env?: Record<string, string> }[] = [
   { name: "Servidor con datos en memoria", file: "tests/backend.test.ts" },
   { name: "Servidor con Firestore (falso)", file: "tests/backend.test.ts", env: { STORE: "firestore" } },
   { name: "Verificación de sesiones", file: "tests/auth.test.ts" },
+  { name: "Botón atrás del celular", file: "tests/back-button.test.ts" },
 ];
 
 let failed = 0;
