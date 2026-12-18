@@ -1,0 +1,127 @@
+# Tabla de enrutamiento: UNA capacidad = UN responsable.
+# availability: library-draft (en la biblioteca, instalable) | registered (registrada en la sesión)
+#               | built-in (integrada en Claude Code) | on-disk-not-registered | missing (sin responsable)
+# Un `owner: null` significa SIN RESPONSABLE: el enrutador debe decirlo, nunca improvisar uno.
+version: 1
+precedence: [project, library, plugin, built-in]   # ante empate gana el de la izquierda
+capabilities:
+  - id: architecture
+    name: Arquitectura y programación
+    owner: cto-universal
+    availability: library-draft
+    support: [code-review, simplify]
+    triggers: [arquitectura, architecture, plan tecnico, refactor, refactorizar, revision de codigo, code review, adr, stack, disenar el sistema, decision tecnica]
+  - id: web_apps
+    name: Desarrollo web y aplicaciones
+    owner: cto-universal
+    availability: library-draft
+    support: []
+    triggers: [aplicacion web, web app, landing, sitio web, frontend, backend, api rest, dashboard, panel admin]
+  - id: ux_ui
+    name: Diseño UI/UX
+    owner: null
+    availability: missing
+    support: [dataviz]
+    triggers: [ux, ui, interfaz, experiencia de usuario, wireframe, prototipo, accesibilidad visual, sistema de diseno]
+  - id: branding
+    name: Branding y diseño gráfico
+    owner: small-business:brand-style
+    availability: registered
+    support: [felipe-vergara-mcp:escanear-marca, firecrawl:brand-identity]
+    triggers: [branding, marca, logo, identidad visual, paleta de colores, tipografia de marca]
+  - id: marketing
+    name: Marketing digital
+    owner: small-business:social-content-engine
+    availability: registered
+    support: [small-business:content-strategy, small-business:growth-pulse]
+    triggers: [marketing, redes sociales, calendario de contenido, contenido para redes, campana de contenido, copy, newsletter]
+  - id: seo
+    name: SEO y posicionamiento
+    owner: small-business:seo-ai-visibility
+    availability: registered
+    support: [firecrawl:seo-audit]
+    triggers: [seo, posicionamiento, palabras clave, keywords, meta descripcion, indexacion, sitemap, schema.org, datos estructurados]
+  - id: ads_meta
+    name: Publicidad Meta
+    owner: felipe-vergara-mcp:analizar-campana
+    availability: registered
+    support: [felipe-vergara-mcp:crear-campana, felipe-vergara-mcp:auditoria-completa-meta-ads, felipe-vergara-mcp:metodologia-3qs]
+    triggers: [meta ads, facebook ads, instagram ads, campana de meta, ads manager, pixel de meta, roas, anuncios en meta]
+  - id: ads_other
+    name: Publicidad Google y TikTok
+    owner: null
+    availability: missing
+    support: [small-business:ad-manager]
+    triggers: [google ads, tiktok ads, adwords, campana de google, anuncios en tiktok, youtube ads]
+  - id: sales_prospecting
+    name: Ventas y prospección
+    owner: graphix-glow-prospeccion
+    availability: registered
+    support: [small-business:lead-finder, small-business:outreach-composer]
+    triggers: [prospectos, prospeccion, leads, lista de negocios, clientes potenciales, outreach, cold email]
+  - id: ai_automation
+    name: Automatización con IA
+    owner: small-business:build-agent
+    availability: registered
+    support: [small-business:build-connector]
+    triggers: [automatizar, automatizacion, flujo automatico, workflow, zapier, n8n, bot de whatsapp, chatbot]
+  - id: agents
+    name: Agentes autónomos y subagentes
+    owner: null
+    availability: missing
+    support: [skill-creator]
+    triggers: [subagente, subagentes, agente autonomo, multiagente, orquestar agentes, orquestacion]
+  - id: mcp
+    name: MCP e integraciones
+    owner: mcp-builder
+    availability: on-disk-not-registered
+    support: []
+    triggers: [mcp, servidor mcp, model context protocol, integracion con api, conector]
+  - id: data_firebase
+    name: Bases de datos y Firebase
+    owner: firebase-firestore-engineer
+    availability: library-draft
+    support: []
+    triggers: [firebase, firestore, base de datos, esquema de datos, indice compuesto, reglas de firestore, cloud functions, multi-tenant, multitenant, modelado de datos, coleccion]
+  - id: security
+    name: Seguridad y auditoría
+    owner: security-owasp-engineer
+    availability: library-draft
+    support: [security-review]
+    triggers: [seguridad, owasp, vulnerabilidad, vulnerabilidades, secretos, api key expuesta, auditoria de seguridad, xss, inyeccion, csrf, dependencias vulnerables, pentest]
+  - id: qa
+    name: Testing y control de calidad
+    owner: qa-testing-engineer
+    availability: library-draft
+    support: []
+    triggers: [pruebas, tests, testing, playwright, e2e, regresion, qa, control de calidad, cobertura, flujo de pago, flujo de reserva, test unitario]
+  - id: video_ugc
+    name: Producción de video / UGC
+    owner: felipe-vergara-mcp:ai-video-pipeline
+    availability: registered
+    note: Cubre video publicitario con IA; el contenido UGC propiamente dicho NO tiene responsable.
+    support: []
+    triggers: [video, ugc, reel, tiktok video, guion de video, edicion de video]
+  - id: research
+    name: Investigación y análisis
+    owner: deep-research
+    availability: registered
+    support: [firecrawl:firecrawl-deep-research, felipe-vergara-mcp:7-maletas]
+    triggers: [investigar, investigacion, analisis de mercado, competencia, estudio de mercado, comparar opciones, benchmark]
+  - id: documentation
+    name: Documentación y gestión de proyectos
+    owner: docs
+    availability: registered
+    support: [docx, xlsx, pptx]
+    triggers: [documentacion, documento, informe, readme, manual, propuesta, presentacion, hoja de calculo]
+# Reglas globales de autorización: detectan intención de acción de riesgo en la petición.
+authorization_triggers:
+  L4:
+    - [desplegar, despliega, desplegue, despliegue, deploy, publicar en produccion, publica en produccion, a produccion, en produccion, subir a produccion, firebase deploy, vercel --prod]
+    - [cobrar, cobra, cobro real, pago real, tarjeta real, live key, clave live, realizar un pago, hacer un pago]
+    - [borrar datos, borra datos, eliminar datos, elimina datos, borrar la base de datos, borra la base de datos, drop table, drop database, truncate, vaciar coleccion, rm -rf]
+    - [force push, push --force, reescribir historial, reescribe el historial, rotar clave, rota la clave, revocar token, revoca el token]
+  L3:
+    - [instalar, instala, install, npm install, pip install, bun install]
+    - [git push, enviar correo, envia un correo, enviar whatsapp, envia un whatsapp, enviar mensaje, envia un mensaje, crear recurso]
+    - [instalar globalmente, instalacion global]

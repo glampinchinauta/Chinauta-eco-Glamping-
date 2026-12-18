@@ -1,0 +1,17 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Resultado de una Skill/subagente (contrato de retorno)",
+  "type": "object",
+  "required": ["project", "actor", "status", "summary", "evidence", "claims", "findings", "unverified"],
+  "properties": {
+    "project": {"type": "string"}, "actor": {"type": "string"},
+    "status": {"enum": ["ok", "partial", "blocked", "failed"]},
+    "summary": {"type": "string"},
+    "evidence": {"type": "array", "items": {"type": "object", "required": ["id", "command", "exit_code"],
+      "properties": {"id": {"type": "string"}, "command": {"type": "string"}, "exit_code": {"type": "integer"}, "output_excerpt": {"type": "string"}}}},
+    "claims": {"type": "array", "items": {"type": "object", "required": ["claim", "evidence_id"]}},
+    "findings": {"type": "array", "items": {"type": "object", "required": ["severity", "description"],
+      "properties": {"severity": {"enum": ["CRITICO", "ALTO", "MEDIO", "BAJO", "INFO"]}, "file": {"type": "string"}, "line": {"type": "integer"}, "description": {"type": "string"}, "fix": {"type": "string"}}}},
+    "unverified": {"type": "array", "items": {"type": "string"}}
+  }
+}
