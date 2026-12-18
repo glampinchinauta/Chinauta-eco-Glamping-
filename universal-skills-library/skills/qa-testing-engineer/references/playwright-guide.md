@@ -1,0 +1,11 @@
+# Playwright
+- Comprueba si ya existe `playwright.config.*` y cómo se lanza el servidor (`webServer`). Respeta lo existente.
+- Selectores: prioriza roles y texto accesible (`getByRole`, `getByLabel`, `getByText`) sobre CSS frágil; `data-testid` solo si hace falta.
+- Esperas: usa auto-espera y aserciones web (`expect(locator).toBeVisible()`); evita `waitForTimeout`.
+- Aislamiento: contexto nuevo por prueba; datos creados por la propia prueba; limpieza al final.
+- Móvil: ejecuta los flujos críticos en un viewport/dispositivo móvil además del escritorio (resolución al menos 390×844 como referencia).
+- Evidencias: capturas y trazas **solo en fallo** o bajo demanda (`--trace off` por defecto; `--trace on` para depurar), sin datos sensibles.
+- Autenticación: guarda estado de sesión de una cuenta **de prueba**; nunca credenciales reales en el repo.
+- Red: intercepta (`route`) servicios de terceros en pruebas de UI; prueba el backend real aparte.
+- Accesibilidad básica: foco visible, etiquetas en formularios, navegación por teclado en el flujo principal.
+- En el contenedor cloud, usa el Chromium y el Playwright preinstalados; no ejecutes `playwright install` salvo que el proyecto lo exija y se autorice.

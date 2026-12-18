@@ -1,0 +1,84 @@
+Skills nuevas: cto-universal, firebase-firestore-engineer, qa-testing-engineer, security-owasp-engineer
+
+OK (77):
+  ✔ [cto-universal] frontmatter presente
+  ✔ [cto-universal] YAML válido
+  ✔ [cto-universal] name == carpeta
+  ✔ [cto-universal] name cumple especificación (a-z0-9-, ≤64)
+  ✔ [cto-universal] description 315 chars (1-1024)
+  ✔ [cto-universal] description concisa
+  ✔ [cto-universal] solo campos de frontmatter conocidos
+  ✔ [cto-universal] SKILL.md 53 líneas (<500)
+  ✔ [cto-universal] ref existe: references/adr-template.md
+  ✔ [cto-universal] ref existe: references/code-review-checklist.md
+  ✔ [cto-universal] ref existe: references/planning-template.md
+  ✔ [cto-universal] ref existe: references/stack-selection.md
+  ✔ [cto-universal] ref existe: scripts/project-snapshot.sh
+  ✔ [cto-universal] depende de Skill hermana: firebase-firestore-engineer (existe en la biblioteca)
+  ✔ [cto-universal] depende de Skill hermana: qa-testing-engineer (existe en la biblioteca)
+  ✔ [cto-universal] depende de Skill hermana: security-owasp-engineer (existe en la biblioteca)
+  ✔ [skills/cto-universal/scripts/project-snapshot.sh] sintaxis bash válida
+  ✔ [skills/cto-universal/scripts/project-snapshot.sh] ejecutable
+  ✔ [firebase-firestore-engineer] frontmatter presente
+  ✔ [firebase-firestore-engineer] YAML válido
+  ✔ [firebase-firestore-engineer] name == carpeta
+  ✔ [firebase-firestore-engineer] name cumple especificación (a-z0-9-, ≤64)
+  ✔ [firebase-firestore-engineer] description 311 chars (1-1024)
+  ✔ [firebase-firestore-engineer] description concisa
+  ✔ [firebase-firestore-engineer] solo campos de frontmatter conocidos
+  ✔ [firebase-firestore-engineer] SKILL.md 47 líneas (<500)
+  ✔ [firebase-firestore-engineer] ref existe: references/access-audit.md
+  ✔ [firebase-firestore-engineer] ref existe: references/auth-and-functions.md
+  ✔ [firebase-firestore-engineer] ref existe: references/cost-performance.md
+  ✔ [firebase-firestore-engineer] ref existe: references/data-modeling.md
+  ✔ [firebase-firestore-engineer] ref existe: references/indexes-and-queries.md
+  ✔ [firebase-firestore-engineer] ref existe: references/multi-tenancy.md
+  ✔ [firebase-firestore-engineer] ref existe: references/security-rules.md
+  ✔ [firebase-firestore-engineer] depende de Skill hermana: cto-universal (existe en la biblioteca)
+  ✔ [firebase-firestore-engineer] depende de Skill hermana: qa-testing-engineer (existe en la biblioteca)
+  ✔ [firebase-firestore-engineer] depende de Skill hermana: security-owasp-engineer (existe en la biblioteca)
+  ✔ [skills/firebase-firestore-engineer/scripts/firestore-audit.py] sintaxis Python válida
+  ✔ [qa-testing-engineer] frontmatter presente
+  ✔ [qa-testing-engineer] YAML válido
+  ✔ [qa-testing-engineer] name == carpeta
+  ✔ [qa-testing-engineer] name cumple especificación (a-z0-9-, ≤64)
+  ✔ [qa-testing-engineer] description 339 chars (1-1024)
+  ✔ [qa-testing-engineer] description concisa
+  ✔ [qa-testing-engineer] solo campos de frontmatter conocidos
+  ✔ [qa-testing-engineer] SKILL.md 50 líneas (<500)
+  ✔ [qa-testing-engineer] ref existe: references/booking-flows.md
+  ✔ [qa-testing-engineer] ref existe: references/payment-flows.md
+  ✔ [qa-testing-engineer] ref existe: references/playwright-guide.md
+  ✔ [qa-testing-engineer] ref existe: references/quality-report-template.md
+  ✔ [qa-testing-engineer] ref existe: references/test-strategy.md
+  ✔ [qa-testing-engineer] depende de Skill hermana: cto-universal (existe en la biblioteca)
+  ✔ [qa-testing-engineer] depende de Skill hermana: firebase-firestore-engineer (existe en la biblioteca)
+  ✔ [qa-testing-engineer] depende de Skill hermana: security-owasp-engineer (existe en la biblioteca)
+  ✔ [skills/qa-testing-engineer/scripts/detect-test-stack.sh] sintaxis bash válida
+  ✔ [skills/qa-testing-engineer/scripts/detect-test-stack.sh] ejecutable
+  ✔ [security-owasp-engineer] frontmatter presente
+  ✔ [security-owasp-engineer] YAML válido
+  ✔ [security-owasp-engineer] name == carpeta
+  ✔ [security-owasp-engineer] name cumple especificación (a-z0-9-, ≤64)
+  ✔ [security-owasp-engineer] description 311 chars (1-1024)
+  ✔ [security-owasp-engineer] description concisa
+  ✔ [security-owasp-engineer] solo campos de frontmatter conocidos
+  ✔ [security-owasp-engineer] SKILL.md 50 líneas (<500)
+  ✔ [security-owasp-engineer] ref existe: references/api-security.md
+  ✔ [security-owasp-engineer] ref existe: references/authn-authz.md
+  ✔ [security-owasp-engineer] ref existe: references/data-protection.md
+  ✔ [security-owasp-engineer] ref existe: references/dependencies.md
+  ✔ [security-owasp-engineer] ref existe: references/firebase-security.md
+  ✔ [security-owasp-engineer] ref existe: references/owasp-top10-checklist.md
+  ✔ [security-owasp-engineer] ref existe: references/secrets-management.md
+  ✔ [security-owasp-engineer] depende de Skill hermana: cto-universal (existe en la biblioteca)
+  ✔ [security-owasp-engineer] depende de Skill hermana: firebase-firestore-engineer (existe en la biblioteca)
+  ✔ [security-owasp-engineer] depende de Skill hermana: qa-testing-engineer (existe en la biblioteca)
+  ✔ [security-owasp-engineer] menciona Skill preexistente: security-review (registrada)
+  ✔ [skills/security-owasp-engineer/scripts/scan-secrets.py] sintaxis Python válida
+  ✔ [skills/security-owasp-engineer/tests/selftest.sh] sintaxis bash válida
+  ✔ [skills/security-owasp-engineer/tests/selftest.sh] ejecutable
+
+AVISOS (0):
+
+ERRORES (0):
