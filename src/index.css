@@ -109,6 +109,51 @@ html { scroll-behavior: smooth; }
 .egc-marquee { animation: egc-marquee 36s linear infinite; }
 @keyframes egc-marquee { to { transform: translate3d(-50%, 0, 0); } }
 
+/* Estrellas que titilan */
+.egc-stars {
+  background-image:
+    radial-gradient(1.5px 1.5px at 20px 30px, rgba(255,255,255,.7), transparent),
+    radial-gradient(1px 1px at 110px 140px, rgba(253,230,138,.8), transparent),
+    radial-gradient(1px 1px at 190px 70px, rgba(255,255,255,.5), transparent);
+  background-size: 230px 210px;
+  animation: egc-twinkle 4s ease-in-out infinite alternate;
+}
+@keyframes egc-twinkle { from { opacity: .35; } to { opacity: 1; } }
+
+/* Tarjetas de los domos: borde de colores, giratorio en pantallas grandes, y un destello al pasar el cursor */
+@property --egc-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.egc-card {
+  position: relative;
+  border: 3px solid transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    conic-gradient(from var(--egc-angle), #10b981, #22d3ee, #fde68a, #10b981) border-box;
+  box-shadow: 0 18px 45px -18px rgba(16, 185, 129, .45);
+}
+.egc-card:hover { box-shadow: 0 30px 70px -20px rgba(34, 211, 238, .65); }
+@media (min-width: 768px) { .egc-card { animation: egc-border 6s linear infinite; } }
+@keyframes egc-border { to { --egc-angle: 360deg; } }
+.egc-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255,255,255,.45) 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+.egc-card:hover::after { transform: translateX(120%); transition: transform .9s ease; }
+
+/* Botón de reservar: un halo que late */
+.egc-glow { animation: egc-glow 2.4s ease-out infinite; }
+@keyframes egc-glow {
+  0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, .55); }
+  100% { box-shadow: 0 0 0 12px rgba(16, 185, 129, 0); }
+}
+
+/* Íconos de comodidades que flotan */
+.egc-float { animation: egc-float 3.5s ease-in-out infinite alternate; }
+@keyframes egc-float { to { transform: translateY(-7px); } }
+
 /* Ventanas del panel: el fondo aparece y la ventana sube suavemente */
 .egc-modal-bg { animation: egc-fade .25s ease-out both; }
 .egc-modal { animation: egc-pop .35s cubic-bezier(.22,1,.36,1) both; }

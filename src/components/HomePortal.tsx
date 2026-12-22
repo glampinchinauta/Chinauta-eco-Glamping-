@@ -217,16 +217,20 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
       </Reveal>
 
       {/* Domes Showcase */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="relative overflow-hidden bg-slate-950 py-20">
+        {/* Cielo estrellado y destellos detrás de los domos */}
+        <div aria-hidden className="egc-stars absolute inset-0 pointer-events-none" />
+        <div aria-hidden className="egc-aurora absolute inset-0 pointer-events-none" />
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <Reveal className="text-center max-w-3xl mx-auto space-y-4 mb-16">
-          <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold tracking-wide uppercase">
-            <Sparkles className="w-4 h-4 text-emerald-600" />
+          <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold tracking-wide uppercase">
+            <Sparkles className="w-4 h-4 text-emerald-400" />
             <span>{language === 'en' ? 'Exclusive Stays' : 'Hospedaje Exclusivo'}</span>
           </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight">
-            {language === 'en' ? 'Our Six Ancestral Domes' : 'Nuestros Seis Domos Ancestrales'}
+          <h2 className="text-3xl sm:text-5xl font-extrabold tracking-tight">
+            <span className="egc-shine">{language === 'en' ? 'Our Six Ancestral Domes' : 'Nuestros Seis Domos Ancestrales'}</span>
           </h2>
-          <p className="text-slate-600 text-base sm:text-lg leading-relaxed">
+          <p className="text-slate-300 text-base sm:text-lg leading-relaxed">
             {language === 'en'
               ? 'Inspired by the sacred forces of nature and Muisca mythology. Each dome features a private open-air hot jacuzzi, solarium deck, romantic decor, and panoramic mountain views.'
               : 'Inspirados en las fuerzas sagradas de la naturaleza y la mitología muisca. Cada domo cuenta con jacuzzi privado al aire libre, deck solárium, ambiente romántico y vista panorámica a las montañas de Chinauta.'}
@@ -234,11 +238,11 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
         </Reveal>
 
         {loading ? (
-          <div className="text-center py-12 text-slate-500 font-medium">{t('domes.loading')}</div>
+          <div className="text-center py-12 text-slate-300 font-medium">{t('domes.loading')}</div>
         ) : (
           <RevealGroup stagger={0.12} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {domes.map(dome => (
-              <RevealItem key={dome.id} className="glass-card rounded-3xl overflow-hidden shadow-lg border border-slate-200/90 flex flex-col hover:shadow-2xl hover:-translate-y-1.5 transition-[transform,box-shadow] duration-500 ease-out group bg-white">
+              <RevealItem key={dome.id} distance={70} className="egc-card rounded-3xl overflow-hidden flex flex-col hover:-translate-y-2.5 transition-[transform,box-shadow] duration-500 ease-out group">
                 <DomeMediaCard
                   dome={dome}
                   onOpenBooking={() => onOpenBooking(dome.id)}
@@ -306,7 +310,7 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
                     <button
                       type="button"
                       onClick={() => onOpenBooking(dome.id)}
-                      className="inline-flex items-center justify-center space-x-1.5 px-4 sm:px-5 py-2.5 min-h-11 rounded-2xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 transition-all shadow-md shadow-emerald-700/20 active:scale-95 cursor-pointer"
+                      className="inline-flex items-center justify-center space-x-1.5 px-4 sm:px-5 py-2.5 min-h-11 rounded-2xl text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-700 hover:to-teal-800 transition-all shadow-md shadow-emerald-700/20 active:scale-95 cursor-pointer egc-glow"
                     >
                       <span>{language === 'en' ? 'Book Dome' : 'Reservar Domo'}</span>
                       <ChevronRight className="w-4 h-4" />
@@ -317,6 +321,7 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
             ))}
           </RevealGroup>
         )}
+        </div>
       </section>
 
       {/* Dedicated Interactive Photo & Video Gallery Component */}
@@ -345,7 +350,7 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
 
           <RevealGroup className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
             <RevealItem className="glass-dark p-6 rounded-2xl border border-slate-800 space-y-4 transition-[transform,border-color] duration-500 hover:-translate-y-1.5 hover:border-emerald-500/40">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+              <div className="egc-float w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
                 <Waves className="w-6 h-6" />
               </div>
               <h4 className="text-lg font-bold text-white">Jacuzzis de Hidromasaje</h4>
@@ -353,7 +358,7 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
             </RevealItem>
 
             <RevealItem className="glass-dark p-6 rounded-2xl border border-slate-800 space-y-4 transition-[transform,border-color] duration-500 hover:-translate-y-1.5 hover:border-emerald-500/40">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+              <div className="egc-float w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
                 <Coffee className="w-6 h-6" />
               </div>
               <h4 className="text-lg font-bold text-white">Desayuno Campesino</h4>
@@ -361,7 +366,7 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
             </RevealItem>
 
             <RevealItem className="glass-dark p-6 rounded-2xl border border-slate-800 space-y-4 transition-[transform,border-color] duration-500 hover:-translate-y-1.5 hover:border-emerald-500/40">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+              <div className="egc-float w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
                 <Flame className="w-6 h-6" />
               </div>
               <h4 className="text-lg font-bold text-white">Fogata Comunitaria</h4>
@@ -369,7 +374,7 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
             </RevealItem>
 
             <RevealItem className="glass-dark p-6 rounded-2xl border border-slate-800 space-y-4 transition-[transform,border-color] duration-500 hover:-translate-y-1.5 hover:border-emerald-500/40">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+              <div className="egc-float w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
                 <Wine className="w-6 h-6" />
               </div>
               <h4 className="text-lg font-bold text-white">Frigobar en Cada Domo</h4>
@@ -377,7 +382,7 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
             </RevealItem>
 
             <RevealItem className="glass-dark p-6 rounded-2xl border border-slate-800 space-y-4 transition-[transform,border-color] duration-500 hover:-translate-y-1.5 hover:border-emerald-500/40">
-              <div className="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+              <div className="egc-float w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
                 <Sparkles className="w-6 h-6" />
               </div>
               <h4 className="text-lg font-bold text-white">Zona Barbacoa & Desconexión</h4>
