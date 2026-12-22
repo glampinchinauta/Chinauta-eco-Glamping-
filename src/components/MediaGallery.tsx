@@ -433,7 +433,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({ onOpenBooking }) => 
 
       {/* Category Filter Pills */}
       <div className="flex flex-wrap items-center justify-center gap-2 pt-2">
-        {categories.map((cat) => {
+        {categories.filter(cat => canEdit || cat.id === 'Todos' || cat.id === 'Videos' || items.some(i => i.category === cat.id)).map((cat) => {
           const isSelected = activeCategory === cat.id;
           const count = cat.id === 'Todos' 
             ? items.length 

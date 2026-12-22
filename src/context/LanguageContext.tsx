@@ -69,7 +69,7 @@ const translations: Record<Language, Translations> = {
     // MediaGallery
     'gallery.tag': 'Galería Visual & Video Tours',
     'gallery.title': 'Explora Nuestras Experiencias',
-    'gallery.desc': 'Sumérgete en los paisajes, domos, jacuzzis y noches estrelladas de Chinauta. Arrastra y suelta tus propias fotos y videos para compartirlos.',
+    'gallery.desc': 'Sumérgete en los paisajes, domos, jacuzzis y noches estrelladas de Chinauta.',
     'gallery.upload_btn': '+ Subir Foto o Video a la Galería',
     'gallery.drop_title': 'Suelta tu foto o video aquí',
     'gallery.drop_desc': 'Se cargará automáticamente a la galería ancestral de Chinauta en alta calidad.',
@@ -536,7 +536,7 @@ const translations: Record<Language, Translations> = {
     // MediaGallery
     'gallery.tag': 'Visual Gallery & HD Video Tours',
     'gallery.title': 'Explore Our Experiences',
-    'gallery.desc': 'Immerse yourself in our landscapes, domes, private jacuzzis, and starry nights in Chinauta. Drag and drop your own photos and videos to share them.',
+    'gallery.desc': 'Immerse yourself in our landscapes, domes, private jacuzzis, and starry nights in Chinauta.',
     'gallery.upload_btn': '+ Upload Photo or Video',
     'gallery.drop_title': 'Drop photo or video here',
     'gallery.drop_desc': 'Your file will be uploaded automatically to the ancestral gallery in high resolution.',

@@ -395,6 +395,7 @@ export const FoodMenuSection: React.FC<FoodMenuSectionProps> = ({ onOpenBooking 
                 </div>
 
                 {/* Upload Buttons for each Dish / Drink / Snack */}
+                {canEdit && (
                 <div className="px-6 py-2.5 flex items-center justify-between border-b border-slate-100 bg-slate-50/80">
                   <span className="text-[11px] font-medium text-slate-500">
                     {t('food_menu.update_media')}
@@ -429,6 +430,7 @@ export const FoodMenuSection: React.FC<FoodMenuSectionProps> = ({ onOpenBooking 
 )}
                   </div>
                 </div>
+                )}
 
                 {/* Content */}
                 <div className="p-6 space-y-4">
