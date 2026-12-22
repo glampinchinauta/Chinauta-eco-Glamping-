@@ -22,6 +22,7 @@ import { WalkNotice } from './WalkNotice';
 import { motion, useScroll, useSpring, useTransform, type Variants } from 'framer-motion';
 import { Reveal, RevealGroup, RevealItem } from './motion/Reveal';
 import { Words, Fireflies, Marquee } from './motion/Effects';
+import { HeroVideo } from './HeroVideo';
 import { getResponsiveImageData } from '../utils/imageUtils';
 import regeneratedDome2Image from '../assets/images/regenerated_image_1790617455020.jpg';
 import bochicaRomanticDecor from '../assets/images/bochica_romantic_decor_1790618007934.jpg';
@@ -146,8 +147,9 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
         <div aria-hidden className="egc-aurora absolute inset-0 z-0 pointer-events-none" />
         <Fireflies />
 
+        <div className="relative z-10 w-full max-w-7xl mx-auto px-4 py-12 grid gap-10 items-center lg:grid-cols-[minmax(0,1fr)_300px]">
         <motion.div
-          className="relative z-10 max-w-5xl mx-auto px-4 text-center space-y-8 pt-12"
+          className="text-center space-y-8"
           style={{ y: heroTextY, opacity: heroFade }}
           variants={heroContainer}
           initial="hidden"
@@ -202,6 +204,8 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
             </div>
           </motion.div>
         </motion.div>
+        <HeroVideo language={language} />
+        </div>
       </section>
 
       {/* Cinta en movimiento */}
