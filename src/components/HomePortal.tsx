@@ -23,6 +23,7 @@ import { motion, useScroll, useSpring, useTransform, type Variants } from 'frame
 import { Reveal, RevealGroup, RevealItem } from './motion/Reveal';
 import { Words, Fireflies, Marquee } from './motion/Effects';
 import { HeroVideo } from './HeroVideo';
+import { HeroBackgroundVideo } from './HeroBackgroundVideo';
 import { getResponsiveImageData } from '../utils/imageUtils';
 import regeneratedDome2Image from '../assets/images/regenerated_image_1790617455020.jpg';
 import bochicaRomanticDecor from '../assets/images/bochica_romantic_decor_1790618007934.jpg';
@@ -142,6 +143,14 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
             pictureClassName="w-full h-full block"
           />
         </motion.div>
+        {/* Video de fondo sobre la foto: la foto queda como respaldo mientras carga */}
+        {/* Máximo una pantalla de alto: en celular la portada es más larga y el video se vería muy acercado */}
+        <div
+          className="absolute inset-x-0 top-0 h-full max-h-[100svh] z-0 opacity-60 lg:opacity-70"
+          style={{ maskImage: 'linear-gradient(to bottom, #000 75%, transparent)' }}
+        >
+          <HeroBackgroundVideo />
+        </div>
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent z-0"></div>
         {/* Destellos suaves que flotan sobre el cielo estrellado */}
         <div aria-hidden className="egc-aurora absolute inset-0 z-0 pointer-events-none" />
