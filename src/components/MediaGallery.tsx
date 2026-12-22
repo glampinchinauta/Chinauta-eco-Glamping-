@@ -10,12 +10,6 @@ import { Portal } from './Portal';
 import { useLanguage } from '../context/LanguageContext';
 import { getResponsiveImageData } from '../utils/imageUtils';
 
-// Import default bundled assets as fallback
-import chinautaDeckAsoleadoras from '../assets/images/chinauta_deck_asoleadoras_1790624838157.jpg';
-import chinautaRomanticDomeNight from '../assets/images/chinauta_romantic_dome_night_1790624852355.jpg';
-import bochicaRomanticDecor from '../assets/images/bochica_romantic_decor_1790618007934.jpg';
-import bochicaJacuzziDeck from '../assets/images/bochica_jacuzzi_deck_1790618019311.jpg';
-import bochicaSunsetView from '../assets/images/bochica_sunset_view_1790617981274.jpg';
 import { useIsAdmin } from '../lib/useIsAdmin';
 
 export interface GalleryMediaItem {
@@ -29,80 +23,36 @@ export interface GalleryMediaItem {
   created_at?: string;
 }
 
+// Solo fotos reales del glamping y de Chinauta.
 const DEFAULT_GALLERY_ITEMS: GalleryMediaItem[] = [
-  {
-    id: 1,
-    title: 'Deck Solárium con Asoleadoras & Sombrilla',
-    category: 'Jacuzzis & Vistas',
-    media_type: 'image',
-    media_url: chinautaDeckAsoleadoras,
-    image: chinautaDeckAsoleadoras,
-    description: 'Deck privado en madera con asoleadoras, sombrilla verde, zona BBQ y tina de hidromasaje en Chinauta.'
-  },
-  {
-    id: 2,
-    title: 'Domo Bochica — Decoración Romántica Interior',
-    category: 'Domos',
-    media_type: 'image',
-    media_url: bochicaRomanticDecor,
-    image: bochicaRomanticDecor,
-    description: 'Cama decorada para ocasiones especiales con rosas, globos y ambiente cálido acogedor.'
-  },
-  {
-    id: 3,
-    title: 'Domo 1 Huitaca — Video Tour y Jacuzzi Privado',
-    category: 'Videos',
-    media_type: 'video',
-    media_url: '/assets/videos/domo_1_huitaca.mp4',
-    image: chinautaDeckAsoleadoras,
-    description: 'Recorrido en video de alta definición por las instalaciones, jacuzzi del Domo Huitaca.'
-  },
-  {
-    id: 4,
-    title: 'Domo Bochica — Jacuzzi en Deck al Atardecer',
-    category: 'Jacuzzis & Vistas',
-    media_type: 'image',
-    media_url: bochicaJacuzziDeck,
-    image: bochicaJacuzziDeck,
-    description: 'Jacuzzi privado exterior en plataforma de madera rodeado de naturaleza y luces cálidas.'
-  },
-  {
-    id: 5,
-    title: 'Domo Bochica — Vista Panorámica al Ocaso',
-    category: 'Domos',
-    media_type: 'image',
-    media_url: bochicaSunsetView,
-    image: bochicaSunsetView,
-    description: 'Vista privilegiada del atardecer a través de los ventanales triangulares geodésicos.'
-  },
-  {
-    id: 6,
-    title: 'Noche Mágica Bajo las Estrellas — Pareja en Domo',
-    category: 'Domos',
-    media_type: 'image',
-    media_url: chinautaRomanticDomeNight,
-    image: chinautaRomanticDomeNight,
-    description: 'Cena romántica para parejas en bata blanca con vino tinto y vista estelar a través de los paneles geodésicos.'
-  },
-  {
-    id: 7,
-    title: 'Atardecer en Fusagasugá',
-    category: 'Naturaleza',
-    media_type: 'image',
-    media_url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
-    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=80',
-    description: 'Puestas de sol mágicas y clima templado perfecto todo el año en la cordillera.'
-  },
-  {
-    id: 8,
-    title: 'Zona Fogata & Noche de Malvaviscos',
-    category: 'Comodidades',
-    media_type: 'image',
-    media_url: 'https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=1200&q=80',
-    image: 'https://images.unsplash.com/photo-1445019980597-93fa8acb246c?auto=format&fit=crop&w=1200&q=80',
-    description: 'Una fogata comunitaria para todo el glamping, con vino de la casa y vista a las estrellas.'
-  }
+  { id: 'real-pareja_love', title: 'Celebre el amor bajo el domo', category: 'Domos', media_type: 'image', media_url: '/assets/images/reales/pareja_love.webp', image: '/assets/images/reales/pareja_love.webp', description: 'Decoración especial para fechas que no se olvidan.' },
+  { id: 'real-jacuzzi_arboles', title: 'Jacuzzi entre los árboles', category: 'Jacuzzis & Vistas', media_type: 'image', media_url: '/assets/images/reales/jacuzzi_arboles.webp', image: '/assets/images/reales/jacuzzi_arboles.webp', description: 'Su jacuzzi privado con luces cálidas y el domo al lado.' },
+  { id: 'real-noche_domo', title: 'Su domo encendido en medio del bosque', category: 'Domos', media_type: 'image', media_url: '/assets/images/reales/noche_domo.webp', image: '/assets/images/reales/noche_domo.webp', description: 'Así se ve la noche en la montaña.' },
+  { id: 'real-pareja_cena', title: 'Una cena para dos', category: 'Domos', media_type: 'image', media_url: '/assets/images/reales/pareja_cena.webp', image: '/assets/images/reales/pareja_cena.webp', description: 'Batas, copas y la noche al otro lado del domo.' },
+  { id: 'real-domo_te_amo', title: 'Sorpresa romántica', category: 'Domos', media_type: 'image', media_url: '/assets/images/reales/domo_te_amo.webp', image: '/assets/images/reales/domo_te_amo.webp', description: 'Cama decorada, globos y flores.' },
+  { id: 'real-jacuzzi_atardecer', title: 'Atardecer desde el deck', category: 'Jacuzzis & Vistas', media_type: 'image', media_url: '/assets/images/reales/jacuzzi_atardecer.webp', image: '/assets/images/reales/jacuzzi_atardecer.webp', description: 'Jacuzzi, domo y montañas en una sola vista.' },
+  { id: 'real-domo_corazones', title: 'Corazones y luces', category: 'Domos', media_type: 'image', media_url: '/assets/images/reales/domo_corazones.webp', image: '/assets/images/reales/domo_corazones.webp', description: 'Ambiente cálido para celebrar en pareja.' },
+  { id: 'real-noche_montana', title: 'El sendero de luces', category: 'Naturaleza', media_type: 'image', media_url: '/assets/images/reales/noche_montana.webp', image: '/assets/images/reales/noche_montana.webp', description: 'La montaña iluminada al caer la noche.' },
+  { id: 'real-deck_noche_arco', title: 'Noches bajo las ramas', category: 'Comodidades', media_type: 'image', media_url: '/assets/images/reales/deck_noche_arco.webp', image: '/assets/images/reales/deck_noche_arco.webp', description: 'Deck privado con sombrilla, BBQ y luces.' },
+  { id: 'real-deck_noche_bbq', title: 'Asado en su propio deck', category: 'Comodidades', media_type: 'image', media_url: '/assets/images/reales/deck_noche_bbq.webp', image: '/assets/images/reales/deck_noche_bbq.webp', description: 'Zona BBQ, lavaplatos y asoleadoras.' },
+  { id: 'real-deck_noche_malla', title: 'Malla flotante y jacuzzi', category: 'Jacuzzis & Vistas', media_type: 'image', media_url: '/assets/images/reales/deck_noche_malla.webp', image: '/assets/images/reales/deck_noche_malla.webp', description: 'Un rincón para descansar mirando el cielo.' },
+  { id: 'real-jacuzzi_cactus', title: 'Jacuzzi junto a los cactus', category: 'Jacuzzis & Vistas', media_type: 'image', media_url: '/assets/images/reales/jacuzzi_cactus.webp', image: '/assets/images/reales/jacuzzi_cactus.webp', description: 'Agua, luces y silencio.' },
+  { id: 'real-domo_cumple', title: 'Cumpleaños inolvidable', category: 'Domos', media_type: 'image', media_url: '/assets/images/reales/domo_cumple.webp', image: '/assets/images/reales/domo_cumple.webp', description: 'Decoración para sorprender en su día.' },
+  { id: 'real-deck_sombrilla', title: 'Terraza privada', category: 'Comodidades', media_type: 'image', media_url: '/assets/images/reales/deck_sombrilla.webp', image: '/assets/images/reales/deck_sombrilla.webp', description: 'Asoleadoras, mesa y sombrilla.' },
+  { id: 'real-noche_tres_domos', title: 'Domos escondidos en el bosque', category: 'Naturaleza', media_type: 'image', media_url: '/assets/images/reales/noche_tres_domos.webp', image: '/assets/images/reales/noche_tres_domos.webp', description: 'Cada domo con su propio espacio.' },
+  { id: 'real-vista_montana', title: 'Despierte con esta vista', category: 'Naturaleza', media_type: 'image', media_url: '/assets/images/reales/vista_montana.webp', image: '/assets/images/reales/vista_montana.webp', description: 'La cordillera desde el deck.' },
+  { id: 'real-chinauta_aerea', title: 'Chinauta desde el aire', category: 'Naturaleza', media_type: 'image', media_url: '/assets/images/reales/chinauta_aerea.webp', image: '/assets/images/reales/chinauta_aerea.webp', description: 'La meseta al atardecer.' },
+  { id: 'real-chinauta_rio', title: 'Montañas y río en Chinauta', category: 'Naturaleza', media_type: 'image', media_url: '/assets/images/reales/chinauta_rio.webp', image: '/assets/images/reales/chinauta_rio.webp', description: 'El paisaje de los alrededores.' },
+  { id: 'real-mirador_olimpo', title: 'Cerca: Mirador del Olimpo', category: 'Naturaleza', media_type: 'image', media_url: '/assets/images/reales/mirador_olimpo.webp', image: '/assets/images/reales/mirador_olimpo.webp', description: 'Un plan para conocer en Chinauta.' },
 ];
+
+// Imágenes antiguas hechas con IA: ya no se muestran, aunque sigan guardadas en la base de datos.
+const RETIRED_MEDIA = /(bochica_sunset_view|bochica_jacuzzi_deck|bochica_romantic_decor|chinauta_romantic_dome_night|chinauta_deck_asoleadoras|dome_1_1791403584294|dome_2_1791404907620)/;
+
+/** Sello con el logo sobre cada foto. */
+const LogoSeal: React.FC<{ className: string }> = ({ className }) => (
+  <img src="/logo.jpg" alt="" aria-hidden className={`rounded-full border-2 border-white/80 shadow-lg pointer-events-none ${className}`} />
+);
 
 interface MediaGalleryProps {
   onOpenBooking?: () => void;
@@ -148,13 +98,14 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({ onOpenBooking }) => 
       .then(res => res.json())
       .then(data => {
         if (Array.isArray(data) && data.length > 0) {
-          const formatted = data.map((item: any) => ({
+          const formatted = data.filter((item: any) => !RETIRED_MEDIA.test(item.media_url || '')).map((item: any) => ({
             ...item,
             image: item.media_url,
             media_url: item.media_url,
             media_type: item.media_type || (item.media_url?.match(/\.(mp4|webm|mov)$/i) ? 'video' : 'image')
           }));
-          setItems(formatted);
+          // Primero las fotos reales; después lo que suba el administrador y los videos.
+          setItems([...DEFAULT_GALLERY_ITEMS, ...formatted]);
         }
       })
       .catch(() => {});
@@ -508,7 +459,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({ onOpenBooking }) => 
             const imgData = getResponsiveImageData(activeItem.image || activeItem.media_url, '(max-width: 640px) 100vw, 900px');
 
             return (
-              <div className="relative flex flex-col justify-between min-h-[380px] sm:min-h-[460px] md:min-h-[500px]">
+              <div className="relative flex flex-col justify-between min-h-[500px] sm:min-h-[560px] md:min-h-[600px]">
                 {/* Active Slide Canvas with Framer Motion Drag Gestures */}
                 <div className="absolute inset-0 overflow-hidden">
                   <AnimatePresence initial={false} mode="wait">
@@ -552,6 +503,8 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({ onOpenBooking }) => 
                           </div>
                         </div>
                       ) : (
+                        <>
+                        <img src={activeItem.image || activeItem.media_url} alt="" aria-hidden className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-60 pointer-events-none" />
                         <img
                           src={imgData.webpSrc || activeItem.image || activeItem.media_url}
                           srcSet={imgData.webpSrcSet || undefined}
@@ -559,12 +512,13 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({ onOpenBooking }) => 
                           alt={activeItem.title}
                           loading="lazy"
                           decoding="async"
-                          className="w-full h-full object-cover pointer-events-none"
+                          className="relative w-full h-full object-contain pointer-events-none"
                         />
+                        </>
                       )}
 
                       {/* Gradient Scrim for readable text */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/95 via-slate-950/30 to-slate-950/40 pointer-events-none" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-slate-950/25 pointer-events-none" />
                     </motion.div>
                   </AnimatePresence>
                 </div>
@@ -581,6 +535,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({ onOpenBooking }) => 
                   </div>
 
                   <div className="flex items-center space-x-2">
+                    <LogoSeal className="w-11 h-11 sm:w-14 sm:h-14" />
                     <button
                       type="button"
                       onClick={() => setLightboxIndex(safeIdx)}
@@ -645,7 +600,7 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({ onOpenBooking }) => 
                     </div>
 
                     {/* Dots */}
-                    <div className="flex items-center space-x-1.5 overflow-x-auto max-w-full py-1">
+                    <div className="flex items-center space-x-1.5 max-w-full py-1">
                       {filteredItems.slice(0, 12).map((_, idx) => (
                         <button
                           key={idx}
@@ -726,6 +681,8 @@ export const MediaGallery: React.FC<MediaGalleryProps> = ({ onOpenBooking }) => 
                     <Maximize2 className="w-4 h-4" />
                   </div>
                 </div>
+
+                {!isVideo && <LogoSeal className="absolute top-3 right-3 z-10 w-11 h-11 group-hover:opacity-0 transition-opacity" />}
 
                 {/* Bottom text */}
                 <div className="absolute bottom-0 inset-x-0 p-6 space-y-1.5 text-white transform transition-transform pointer-events-none z-10">
