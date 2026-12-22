@@ -158,13 +158,13 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
 
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 py-12 grid gap-10 items-center lg:grid-cols-[minmax(0,1fr)_300px]">
         <motion.div
-          className="text-center space-y-8"
+          className="egc-legible text-center space-y-8"
           style={{ y: heroTextY, opacity: heroFade }}
           variants={heroContainer}
           initial="hidden"
           animate="show"
         >
-          <motion.div variants={heroItem} className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs sm:text-sm font-medium backdrop-blur-md">
+          <motion.div variants={heroItem} className="inline-flex items-center space-x-2 px-4 py-2 rounded-full bg-slate-950/70 border border-emerald-500/40 text-emerald-300 text-xs sm:text-sm font-semibold backdrop-blur-md">
             <Sparkles className="w-4 h-4 text-emerald-400" />
             <span>{t('hero.badge')}</span>
           </motion.div>
@@ -174,7 +174,7 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
             <Words key={t('hero.title_p2')} text={t('hero.title_p2')} delay={0.6} wordClassName="egc-shine" />
           </motion.h1>
 
-          <motion.p variants={heroItem} className="max-w-2xl mx-auto text-base sm:text-xl text-slate-300 font-normal leading-relaxed">
+          <motion.p variants={heroItem} className="max-w-2xl mx-auto text-base sm:text-xl text-white font-medium leading-relaxed">
             {t('hero.desc')}
           </motion.p>
 
@@ -187,7 +187,7 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
             </button>
             <button
               onClick={() => onNavigateTab('availability')}
-              className="egc-press w-full sm:w-auto px-8 py-4 rounded-2xl text-base font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/20 backdrop-blur-md transition-all hover:-translate-y-0.5"
+              className="egc-press w-full sm:w-auto px-8 py-4 rounded-2xl text-base font-semibold text-white bg-slate-950/55 hover:bg-slate-950/75 border border-white/40 backdrop-blur-md transition-all hover:-translate-y-0.5"
             >
               {t('hero.check_btn')}
             </button>
@@ -197,19 +197,19 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
           <motion.div variants={heroItem} className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-12 max-w-3xl mx-auto border-t border-white/10">
             <div className="text-center">
               <p className="text-2xl sm:text-3xl font-bold text-emerald-400">{t('stats.domes_count')}</p>
-              <p className="text-xs text-slate-400 uppercase tracking-wider mt-1">{t('stats.domes_label')}</p>
+              <p className="text-xs font-semibold text-slate-100 uppercase tracking-wider mt-1">{t('stats.domes_label')}</p>
             </div>
             <div className="text-center">
               <p className="text-2xl sm:text-3xl font-bold text-teal-400">{t('stats.nature_count')}</p>
-              <p className="text-xs text-slate-400 uppercase tracking-wider mt-1">{t('stats.nature_label')}</p>
+              <p className="text-xs font-semibold text-slate-100 uppercase tracking-wider mt-1">{t('stats.nature_label')}</p>
             </div>
             <div className="text-center">
               <p className="text-2xl sm:text-3xl font-bold text-emerald-400">{t('stats.rating_count')}</p>
-              <p className="text-xs text-slate-400 uppercase tracking-wider mt-1">{t('stats.rating_label')}</p>
+              <p className="text-xs font-semibold text-slate-100 uppercase tracking-wider mt-1">{t('stats.rating_label')}</p>
             </div>
             <div className="text-center">
               <p className="text-2xl sm:text-3xl font-bold text-teal-400">{t('stats.service_count')}</p>
-              <p className="text-xs text-slate-400 uppercase tracking-wider mt-1">{t('stats.service_label')}</p>
+              <p className="text-xs font-semibold text-slate-100 uppercase tracking-wider mt-1">{t('stats.service_label')}</p>
             </div>
           </motion.div>
         </motion.div>

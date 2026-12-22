@@ -170,3 +170,26 @@ html { scroll-behavior: smooth; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Letras de la portada con contorno negro: se leen sobre cualquier cuadro del video de fondo.
+   paint-order dibuja el contorno por detrás de la letra, así no la adelgaza. */
+.egc-legible { position: relative; isolation: isolate; }
+.egc-legible::before {
+  content: '';
+  position: absolute;
+  inset: -2rem -1rem;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(closest-side, rgba(2, 6, 23, .55), transparent);
+}
+@supports (paint-order: stroke fill) {
+  .egc-legible h1 { -webkit-text-stroke: 6px #000; paint-order: stroke fill; }
+  .egc-legible p { -webkit-text-stroke: 3px #000; paint-order: stroke fill; }
+}
+.egc-legible h1, .egc-legible p { text-shadow: 0 2px 12px rgba(0, 0, 0, .7); }
+/* El título de color usa el fondo como relleno: su contorno se hace con sombras */
+.egc-legible h1 .egc-shine {
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+  filter: drop-shadow(2px 0 0 #000) drop-shadow(-2px 0 0 #000) drop-shadow(0 2px 0 #000) drop-shadow(0 -2px 0 #000);
+}
