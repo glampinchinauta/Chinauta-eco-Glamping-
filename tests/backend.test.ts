@@ -752,6 +752,25 @@ test("recepción ve reservas pero no usuarios, auditoría, ajustes ni precios", 
   assert.equal((await call("GET", "/api/auth/me", { auth: token("otro@test.invalid") })).status, 401);
 });
 
+test("inventario del bar: solo el administrador; suma y resta sin bajar de cero", async () => {
+  const sub = token(SUBADMIN);
+  assert.equal((await call("GET", "/api/bar-inventory")).status, 401);
+  assert.equal((await call("GET", "/api/bar-inventory", { auth: sub })).status, 403);
+  assert.equal((await call("POST", "/api/bar-inventory", { auth: sub, body: { name: "Ron", quantity: 1 } })).status, 403);
+  assert.equal((await call("POST", "/api/bar-inventory", { auth: admin(), body: { name: "  " } })).status, 400);
+  assert.equal((await call("POST", "/api/bar-inventory", { auth: admin(), body: { name: "Ron", quantity: -1 } })).status, 400);
+  const made = await call("POST", "/api/bar-inventory", { auth: admin(), body: { name: "Ron", quantity: 3, min_quantity: 2, price: 90000 } });
+  assert.equal(made.status, 200);
+  const path = `/api/bar-inventory/${made.data.id}`;
+  assert.equal((await call("POST", path + "/move", { auth: admin(), body: { delta: -1 } })).data.quantity, 2);
+  assert.equal((await call("POST", path + "/move", { auth: admin(), body: { delta: -10 } })).data.quantity, 0);
+  assert.equal((await call("POST", path + "/move", { auth: admin(), body: { delta: 1.5 } })).status, 400);
+  assert.equal((await call("PUT", path, { auth: admin(), body: { name: "Ron añejo", quantity: 8, min_quantity: 2, price: 90000 } })).status, 200);
+  assert.equal((await call("GET", "/api/bar-inventory", { auth: admin() })).data[0].quantity, 8);
+  assert.equal((await call("DELETE", path, { auth: admin() })).status, 200);
+  assert.equal((await call("POST", path + "/move", { auth: admin(), body: { delta: 1 } })).status, 404);
+});
+
 test("el administrador da y quita acceso de recepción desde el panel (sin tocar variables)", async () => {
   const nueva = "nueva.recepcion@test.invalid";
   assert.equal((await call("GET", "/api/auth/me", { auth: token(nueva) })).status, 401); // todavía no tiene acceso

@@ -10,6 +10,7 @@ import { EditModeBar } from './components/EditModeBar';
 import { setSiteEditMode } from './lib/useIsAdmin';
 import { MotionConfig, motion } from 'framer-motion';
 import { AdminUser } from './types';
+import { toAdminUser } from './lib/adminUser';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { useDynamicSEO } from './utils/seoConfig';
 
@@ -43,6 +44,8 @@ const PageLoading = () => (
   <div className="flex items-center justify-center py-24 text-slate-400 text-sm" role="status" aria-live="polite">Cargando…</div>
 );
 
+const ADMIN_PANEL_KEY = 'egc_admin_panel';
+
 function AppContent() {
   const { t, language } = useLanguage();
   // Links such as /?legal=terminos open the legal page directly (used by the booking form).
@@ -52,6 +55,22 @@ function AppContent() {
   // Returning visitors who already accepted analytics: load it on arrival (does nothing otherwise).
   useEffect(() => { loadAnalyticsIfConsented(); }, []);
   const [adminUser, setAdminUser] = useState<AdminUser | null>(null);
+
+  // Al recargar la pestaña, el panel vuelve a abrirse solo si estaba abierto en ella.
+  // El servidor vuelve a comprobar que la cuenta sea de administración.
+  useEffect(() => {
+    if (!sessionStorage.getItem(ADMIN_PANEL_KEY)) return;
+    let cancelled = false;
+    (async () => {
+      await auth.authStateReady();
+      const user = auth.currentUser;
+      if (!user) return;
+      const res = await fetch('/api/auth/me', { headers: { Authorization: `Bearer ${await user.getIdToken()}` } });
+      if (!res.ok || cancelled) return;
+      setAdminUser(toAdminUser(await res.json(), user));
+    })().catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
 
   // Centralized Dynamic SEO Configuration Utility
   useDynamicSEO(adminUser ? 'admin' : activeTab);
@@ -106,8 +125,8 @@ function AppContent() {
       <Suspense fallback={<PageLoading />}>
       <AdminDashboard
         user={adminUser}
-        onLogout={() => { setAdminUser(null); signOut(auth).catch(() => {}); }}
-        onEditSite={() => { setSiteEditMode(true); setAdminUser(null); window.scrollTo(0, 0); }}
+        onLogout={() => { sessionStorage.removeItem(ADMIN_PANEL_KEY); setAdminUser(null); signOut(auth).catch(() => {}); }}
+        onEditSite={() => { sessionStorage.removeItem(ADMIN_PANEL_KEY); setSiteEditMode(true); setAdminUser(null); window.scrollTo(0, 0); }}
       />
       </Suspense>
     );
@@ -290,7 +309,7 @@ function AppContent() {
       {loginMounted && <AdminLoginModal
         isOpen={isAdminLoginOpen}
         onClose={() => setIsAdminLoginOpen(false)}
-        onLoginSuccess={(user: AdminUser) => setAdminUser(user)}
+        onLoginSuccess={(user: AdminUser) => { sessionStorage.setItem(ADMIN_PANEL_KEY, '1'); setAdminUser(user); }}
       />}
       </Suspense>
 

@@ -21,6 +21,7 @@ import { BarSection } from './BarSection';
 import { WalkNotice } from './WalkNotice';
 import { motion, useScroll, useSpring, useTransform, type Variants } from 'framer-motion';
 import { Reveal, RevealGroup, RevealItem } from './motion/Reveal';
+import { Words, Fireflies, Marquee } from './motion/Effects';
 import { getResponsiveImageData } from '../utils/imageUtils';
 import regeneratedDome2Image from '../assets/images/regenerated_image_1790617455020.jpg';
 import bochicaRomanticDecor from '../assets/images/bochica_romantic_decor_1790618007934.jpg';
@@ -143,6 +144,7 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
         <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/40 to-transparent z-0"></div>
         {/* Destellos suaves que flotan sobre el cielo estrellado */}
         <div aria-hidden className="egc-aurora absolute inset-0 z-0 pointer-events-none" />
+        <Fireflies />
 
         <motion.div
           className="relative z-10 max-w-5xl mx-auto px-4 text-center space-y-8 pt-12"
@@ -157,10 +159,8 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
           </motion.div>
 
           <motion.h1 variants={heroItem} className="text-4xl sm:text-6xl lg:text-7xl font-bold tracking-tight text-white">
-            {t('hero.title_p1')} <br />
-            <span className="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
-              {t('hero.title_p2')}
-            </span>
+            <Words key={t('hero.title_p1')} text={t('hero.title_p1')} delay={0.3} /> <br />
+            <Words key={t('hero.title_p2')} text={t('hero.title_p2')} delay={0.6} wordClassName="egc-shine" />
           </motion.h1>
 
           <motion.p variants={heroItem} className="max-w-2xl mx-auto text-base sm:text-xl text-slate-300 font-normal leading-relaxed">
@@ -203,6 +203,13 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
           </motion.div>
         </motion.div>
       </section>
+
+      {/* Cinta en movimiento */}
+      <div className="!mt-0">
+        <Marquee items={language === 'en'
+          ? ['Private jacuzzi', 'Starry nights', 'Campfire', 'Mountain views', 'Geodesic domes', 'Romantic dinners']
+          : ['Jacuzzi privado', 'Noches de estrellas', 'Fogata', 'Vista a la montaña', 'Domos geodésicos', 'Cenas románticas']} />
+      </div>
 
       {/* Weather Widget Section */}
       <Reveal as="section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

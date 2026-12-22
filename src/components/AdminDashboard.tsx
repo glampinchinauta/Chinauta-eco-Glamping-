@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { LayoutDashboard, BedDouble, DollarSign, FileText, Shield, Settings, LogOut, Plus, TrendingUp, Utensils, Wallet, Activity, Sparkles, Percent, RefreshCw, Bell, Pencil, PieChart as PieIcon } from 'lucide-react';
+import { LayoutDashboard, BedDouble, DollarSign, FileText, Shield, Settings, LogOut, Plus, TrendingUp, Utensils, Wallet, Activity, Sparkles, Percent, RefreshCw, Bell, Pencil, PieChart as PieIcon, Wine } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { requestStaffNotificationPermission } from '../lib/firebase';
 import { PageFade, SegmentedTabs, Modal, fieldClass, labelClass, fmtCOP, Card, EmptyState, LoadingBlocks, CountUp } from './admin/ui';
@@ -10,6 +10,7 @@ import { GuestsView } from './admin/GuestsView';
 import { TeamView, type StaffMember } from './admin/TeamView';
 import { NewReservationModal } from './admin/NewReservationModal';
 import { PromosView, type PromoCode } from './admin/PromosView';
+import { BarInventoryView } from './admin/BarInventoryView';
 import { CHINAUTA_MENU_ITEMS } from './FoodMenuSection';
 import { ImageCarousel } from './ImageCarousel';
 import { getDomeImages } from '../utils/domeImages';
@@ -21,7 +22,7 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 
 type ViewId = 'dashboard' | 'charts' | 'finances' | 'reservations' | 'calendar' | 'customers'
-  | 'domes' | 'images' | 'restaurant' | 'users' | 'audit' | 'settings' | 'promos';
+  | 'domes' | 'images' | 'restaurant' | 'users' | 'audit' | 'settings' | 'promos' | 'bar';
 type DataKey = 'metrics' | 'domes' | 'reservations' | 'customers' | 'payments' | 'maintenance'
   | 'audit' | 'finances' | 'settings' | 'staff' | 'analytics' | 'promos';
 
@@ -55,6 +56,7 @@ const VIEW_DATA: Record<ViewId, DataKey[]> = {
   audit: ['audit'],
   settings: ['settings'],
   promos: ['promos'],
+  bar: [],
 };
 
 // Menú lateral: 6 secciones; las que tienen varias vistas las muestran como pestañas.
@@ -78,6 +80,9 @@ const SECTIONS: {
   ] },
   { id: 'restaurant', labelKey: 'admin.menu_restaurant', shortKey: 'admin.nav_menu', icon: Utensils, views: [
     { id: 'restaurant', labelKey: 'admin.menu_restaurant' },
+  ] },
+  { id: 'bar', labelKey: 'admin.menu_bar', shortKey: 'admin.nav_bar', icon: Wine, superOnly: true, views: [
+    { id: 'bar', labelKey: 'admin.menu_bar' },
   ] },
   // Recepción no puede leer usuarios, auditoría ni configuración (lo bloquea el servidor), así que no los ve.
   { id: 'team', labelKey: 'admin.section_team', shortKey: 'admin.nav_team', icon: Shield, superOnly: true, views: [
@@ -1113,6 +1118,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout, 
           </div>
         )}
 
+        {activeMenu === 'bar' && user.role === 'SUPERADMIN' && <BarInventoryView notify={notify} />}
+
         {activeMenu === 'promos' && (
           <PromosView promos={promos} ready={isReady} onCreate={handleCreatePromo} onToggle={handleTogglePromo} />
         )}
@@ -1245,10 +1252,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout, 
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-xl font-bold text-slate-900">Gestión de Menú Chinauta Eco Glamping</h3>
-                  <p className="text-xs text-slate-500">Configuración de platos, precios y acompañamientos para cenas y almuerzos.</p>
+                  <p className="text-xs text-slate-500">Platos, precios y acompañamientos que ven sus clientes (solo consulta).</p>
                 </div>
                 <span className="px-3 py-1 bg-emerald-100 text-emerald-800 text-xs font-bold rounded-full">
-                  5 Platos Activos
+                  {CHINAUTA_MENU_ITEMS.length} Platos Activos
                 </span>
               </div>
 

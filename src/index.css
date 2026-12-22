@@ -94,6 +94,21 @@ html { scroll-behavior: smooth; }
   to   { transform: translate3d(3%, 2%, 0) scale(1.08); opacity: 1; }
 }
 
+/* Titular con un brillo de color que se desplaza */
+.egc-shine {
+  background-image: linear-gradient(100deg, #34d399, #5eead4, #22d3ee, #fde68a, #34d399);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: egc-shine 7s linear infinite;
+}
+@keyframes egc-shine { to { background-position: -250% 0; } }
+
+/* Cinta de palabras: dos copias iguales, se mueve justo la mitad y vuelve a empezar */
+.egc-marquee { animation: egc-marquee 36s linear infinite; }
+@keyframes egc-marquee { to { transform: translate3d(-50%, 0, 0); } }
+
 /* Ventanas del panel: el fondo aparece y la ventana sube suavemente */
 .egc-modal-bg { animation: egc-fade .25s ease-out both; }
 .egc-modal { animation: egc-pop .35s cubic-bezier(.22,1,.36,1) both; }

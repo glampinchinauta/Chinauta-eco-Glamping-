@@ -190,7 +190,7 @@ export function createApp(deps: AppDeps) {
   const SUBADMIN_EMAILS: string[] = (env.SUBADMIN_EMAILS || "")
     .split(",").map((e) => e.trim().toLowerCase()).filter(Boolean);
   const SUBADMIN_WRITES = ["/api/reservations", "/api/payments", "/api/customers", "/api/maintenance"];
-  const SUBADMIN_BLOCKED_READS = ["/api/users", "/api/audit", "/api/settings", "/api/staff"];
+  const SUBADMIN_BLOCKED_READS = ["/api/users", "/api/audit", "/api/settings", "/api/staff", "/api/bar-inventory"];
 
   let certCache: { certs: Record<string, string>; expires: number } | null = null;
   const googleCert = async (kid: string): Promise<string | undefined> => {
@@ -1698,6 +1698,73 @@ export function createApp(deps: AppDeps) {
       const email = normalizeEmail(decodeURIComponent(req.params.email));
       await store.remove("staff", email);
       await audit((req as any).adminEmail, "QUITAR_RECEPCION", "Equipo", email, `Se quitó el acceso de recepción a ${email}`);
+      res.json({ success: true });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  // ---------- Inventario del bar (solo administrador) ----------
+  const barFields = (body: any) => {
+    const name = String(body?.name || "").trim().slice(0, 80);
+    if (!name) throw new Error("Escribe el nombre del producto.");
+    const whole = (v: any, label: string) => {
+      const n = Number(v ?? 0);
+      if (!Number.isInteger(n) || n < 0 || n > 100_000_000) throw new Error(`${label}: escribe un número entero, sin signos ni puntos.`);
+      return n;
+    };
+    return { name, quantity: whole(body?.quantity, "Cantidad"), min_quantity: whole(body?.min_quantity, "Avisar cuando queden"), price: whole(body?.price, "Precio de venta") };
+  };
+
+  app.get("/api/bar-inventory", async (_req, res, next) => {
+    try {
+      const rows = await store.list("bar_inventory");
+      res.json(rows.sort((a, b) => String(a.name).localeCompare(String(b.name), "es")));
+    } catch (e) { next(e); }
+  });
+
+  app.post("/api/bar-inventory", async (req, res) => {
+    try {
+      const data = barFields(req.body);
+      const row = await store.insert("bar_inventory", { ...data, updated_at: sqlTime(now()) });
+      await audit((req as any).adminEmail, "CREAR_PRODUCTO_BAR", "Bar", String(row.id), `${data.name}: ${data.quantity} unidades`);
+      res.json(row);
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  app.put("/api/bar-inventory/:id", async (req, res) => {
+    try {
+      const data = barFields(req.body);
+      const ok = await store.update("bar_inventory", req.params.id, { ...data, updated_at: sqlTime(now()) });
+      if (!ok) return res.status(404).json({ error: "Ese producto ya no existe." });
+      await audit((req as any).adminEmail, "ACTUALIZAR_PRODUCTO_BAR", "Bar", req.params.id, `${data.name}: ${data.quantity} unidades`);
+      res.json({ success: true });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  // Entrada o salida de unidades: se suma sobre lo que hay en ese momento y nunca baja de cero.
+  app.post("/api/bar-inventory/:id/move", async (req, res) => {
+    try {
+      const delta = Number(req.body?.delta);
+      if (!Number.isInteger(delta) || delta === 0 || Math.abs(delta) > 10_000) return res.status(400).json({ error: "Cantidad no válida." });
+      const id = req.params.id;
+      const done = await store.transaction(async (tx) => {
+        const row = await tx.get("bar_inventory", id);
+        if (!row) return null;
+        const quantity = Math.max(0, (Number(row.quantity) || 0) + delta);
+        tx.update("bar_inventory", id, { quantity, updated_at: sqlTime(now()) });
+        return { name: String(row.name), quantity };
+      });
+      if (!done) return res.status(404).json({ error: "Ese producto ya no existe." });
+      await audit((req as any).adminEmail, delta > 0 ? "ENTRADA_BAR" : "SALIDA_BAR", "Bar", id, `${done.name}: ${delta > 0 ? "+" : ""}${delta}, quedan ${done.quantity}`);
+      res.json({ success: true, quantity: done.quantity });
+    } catch (err: any) { res.status(400).json({ error: err.message }); }
+  });
+
+  app.delete("/api/bar-inventory/:id", async (req, res) => {
+    try {
+      const row = await store.get("bar_inventory", req.params.id);
+      if (!row) return res.status(404).json({ error: "Ese producto ya no existe." });
+      await store.remove("bar_inventory", req.params.id);
+      await audit((req as any).adminEmail, "QUITAR_PRODUCTO_BAR", "Bar", req.params.id, `${row.name} (tenía ${row.quantity})`);
       res.json({ success: true });
     } catch (err: any) { res.status(400).json({ error: err.message }); }
   });

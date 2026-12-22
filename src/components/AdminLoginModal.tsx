@@ -4,6 +4,7 @@ import { AdminUser } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { auth } from '../lib/firebase';
 import { useBackButton } from '../utils/backButton';
+import { toAdminUser } from '../lib/adminUser';
 import {
   GoogleAuthProvider, getRedirectResult, signInWithPopup, signInWithRedirect, signOut, type User,
   signInWithEmailAndPassword, createUserWithEmailAndPassword, sendEmailVerification, sendPasswordResetEmail,
@@ -33,17 +34,7 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ isOpen, onClos
       await signOut(auth);
       throw new Error(t('admin_login.unauthorized_email') || 'El correo electrónico no tiene privilegios de administrador autorizados.');
     }
-    const me = await res.json();
-    const email = String(me.email || user.email || '').toLowerCase();
-    const adminUser: AdminUser = {
-      id: 1,
-      username: email.split('@')[0] || 'admin',
-      full_name: user.displayName || me.name || 'Administrador Eco Glamping',
-      email,
-      role: me.role === 'RECEPCION' ? 'RECEPCION' : 'SUPERADMIN',
-      status: 'Activo'
-    };
-    onLoginSuccess(adminUser);
+    onLoginSuccess(toAdminUser(await res.json(), user));
     onClose();
   };
 
