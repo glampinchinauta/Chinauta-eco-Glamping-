@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useLanguage } from '../context/LanguageContext';
+import { BUSINESS_SCHEMA, SEO_PAGES } from '../config/seoPages';
 
 export type SEOPageContext = 
   | 'home'
@@ -32,44 +33,15 @@ const DEFAULT_SHARE_IMAGE = '/assets/images/og-chinauta.jpg';
 export const SEO_CONFIGS: Record<'es' | 'en', Record<SEOPageContext, SEOMetadata>> = {
   es: {
     home: {
-      title: 'Eco Glamping Chinauta | Domos de Lujo con Jacuzzi Privado',
-      description: 'Vive una experiencia única en Eco Glamping Chinauta, Fusagasugá. Domos geodésicos de lujo con jacuzzi privado, malla catamarán, fogata comunitaria y clima templado.',
+      title: 'Glamping en Chinauta con jacuzzi privado | Eco Glamping Chinauta',
+      description: 'Glamping en Chinauta, Fusagasugá, cerca de Bogotá: 6 domos con jacuzzi privado, desayuno incluido y vista a la montaña. Desde $350.000 la noche. Reserva directa.',
       keywords: 'glamping chinauta, domos fusagasuga, glamping cundinamarca, jacuzzi privado, escapada romantica bogota, hotel campestre',
       ogTitle: 'Eco Glamping Chinauta | Domos Exclusivos con Jacuzzi Privado',
       ogDescription: 'Desconexión total a solo 90 min de Bogotá. Domos bioclimáticos de lujo, jacuzzi con hidromasaje, cenas románticas y noches bajo las estrellas.',
       ogImage: DEFAULT_SHARE_IMAGE,
       ogType: 'website',
       canonicalPath: '/',
-      structuredData: {
-        '@context': 'https://schema.org',
-        '@type': 'LodgingBusiness',
-        'name': 'Eco Glamping Chinauta',
-        'description': 'Glamping exclusivo con domos geodésicos de lujo, jacuzzis privados y vistas panorámicas a las montañas.',
-        'url': '/',
-        'telephone': '+573242969426',
-        'email': 'ecoglampingventas@gmail.com',
-        'priceRange': '$$$',
-        'address': {
-          '@type': 'PostalAddress',
-          'streetAddress': 'Vía Principal Chinauta Km 4.5',
-          'addressLocality': 'Fusagasugá',
-          'addressRegion': 'Cundinamarca',
-          'postalCode': '252211',
-          'addressCountry': 'CO'
-        },
-        'geo': {
-          '@type': 'GeoCoordinates',
-          'latitude': 4.3167,
-          'longitude': -74.4333
-        },
-        'amenityFeature': [
-          { '@type': 'LocationFeatureSpecification', 'name': 'Jacuzzi Privado con Hidromasaje', 'value': true },
-          { '@type': 'LocationFeatureSpecification', 'name': 'Malla Catamarán Panorámica', 'value': true },
-          { '@type': 'LocationFeatureSpecification', 'name': 'Parqueadero Privado Gratuito', 'value': true },
-          { '@type': 'LocationFeatureSpecification', 'name': 'Pet Friendly', 'value': true },
-          { '@type': 'LocationFeatureSpecification', 'name': 'Restaurante y Cenas Románticas', 'value': true }
-        ]
-      }
+      structuredData: BUSINESS_SCHEMA
     },
     domes: {
       title: 'Domos Ancestrales de Lujo | Eco Glamping Chinauta',
@@ -182,36 +154,7 @@ export const SEO_CONFIGS: Record<'es' | 'en', Record<SEOPageContext, SEOMetadata
       ogImage: DEFAULT_SHARE_IMAGE,
       ogType: 'website',
       canonicalPath: '/',
-      structuredData: {
-        '@context': 'https://schema.org',
-        '@type': 'LodgingBusiness',
-        'name': 'Eco Glamping Chinauta',
-        'description': 'Exclusive eco glamping featuring luxury geodesic domes, private hydromassage jacuzzis, and sweeping mountain panoramas.',
-        'url': '/',
-        'telephone': '+573242969426',
-        'email': 'ecoglampingventas@gmail.com',
-        'priceRange': '$$$',
-        'address': {
-          '@type': 'PostalAddress',
-          'streetAddress': 'Vía Principal Chinauta Km 4.5',
-          'addressLocality': 'Fusagasugá',
-          'addressRegion': 'Cundinamarca',
-          'postalCode': '252211',
-          'addressCountry': 'CO'
-        },
-        'geo': {
-          '@type': 'GeoCoordinates',
-          'latitude': 4.3167,
-          'longitude': -74.4333
-        },
-        'amenityFeature': [
-          { '@type': 'LocationFeatureSpecification', 'name': 'Private Hydromassage Jacuzzi', 'value': true },
-          { '@type': 'LocationFeatureSpecification', 'name': 'Panoramic Catamaran Lounging Mesh', 'value': true },
-          { '@type': 'LocationFeatureSpecification', 'name': 'Free Private Parking', 'value': true },
-          { '@type': 'LocationFeatureSpecification', 'name': 'Pet Friendly Accommodation', 'value': true },
-          { '@type': 'LocationFeatureSpecification', 'name': 'Restaurant & Romantic Dinners', 'value': true }
-        ]
-      }
+      structuredData: BUSINESS_SCHEMA
     },
     domes: {
       title: 'Ancestral Luxury Domes | Eco Glamping Chinauta',
@@ -395,8 +338,14 @@ export function useDynamicSEO(
     const resolvedContext = (context in configBucket ? context : 'home') as SEOPageContext;
     const baseConfig = configBucket[resolvedContext];
 
+    const page = SEO_PAGES.find((p) => p.tab === context);
+    const pageConfig: Partial<SEOMetadata> = page
+      ? { canonicalPath: page.path, ...(langKey === 'es' ? { title: page.title, description: page.description, ogTitle: page.title, ogDescription: page.description } : {}) }
+      : {};
+
     const finalConfig: SEOMetadata = {
       ...baseConfig,
+      ...pageConfig,
       ...overrides
     };
 

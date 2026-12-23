@@ -13,6 +13,7 @@ import { AdminUser } from './types';
 import { toAdminUser } from './lib/adminUser';
 import { LanguageProvider, useLanguage } from './context/LanguageContext';
 import { useDynamicSEO } from './utils/seoConfig';
+import { DOME_PAGES, pathForTab, tabForPath } from './config/seoPages';
 
 // Las partes pesadas se descargan solo cuando se necesitan: la portada abre mucho más rápido en el celular.
 const lazyNamed = <K extends string>(load: () => Promise<Record<K, React.ComponentType<any>>>, key: K) =>
@@ -30,6 +31,7 @@ const BookingWizardModal = lazyNamed(() => import('./components/BookingWizardMod
 const MyReservationsModal = lazyNamed(() => import('./components/MyReservationsModal'), 'MyReservationsModal');
 const OnTheWayModal = lazyNamed(() => import('./components/OnTheWayModal'), 'OnTheWayModal');
 const AdminLoginModal = lazyNamed(() => import('./components/AdminLoginModal'), 'AdminLoginModal');
+const DomePage = lazyNamed(() => import('./components/DomePage'), 'DomePage');
 const AdminDashboard = lazyNamed(() => import('./components/AdminDashboard'), 'AdminDashboard');
 const AiConciergeChat = lazyNamed(() => import('./components/AiConciergeChat'), 'AiConciergeChat');
 
@@ -49,7 +51,13 @@ const ADMIN_PANEL_KEY = 'egc_admin_panel';
 function AppContent() {
   const { t, language } = useLanguage();
   // Links such as /?legal=terminos open the legal page directly (used by the booking form).
-  const [activeTab, setActiveTab] = useState(() => (readLegalParam() ? 'legal' : 'home'));
+  const [activeTab, setActiveTab] = useState(() => (readLegalParam() ? 'legal' : tabForPath(window.location.pathname) || 'home'));
+
+  // Cada sección tiene su propia dirección (/menu, /masajes…): así Google las encuentra y se pueden compartir.
+  useEffect(() => {
+    const path = pathForTab(activeTab);
+    if (window.location.pathname.replace(/\/+$/, '') !== path.replace(/\/+$/, '')) window.history.replaceState(window.history.state, '', path);
+  }, [activeTab]);
   const [legalSection, setLegalSection] = useState<LegalSection>(() => readLegalParam() || 'privacidad');
 
   // Returning visitors who already accepted analytics: load it on arrival (does nothing otherwise).
@@ -88,6 +96,13 @@ function AppContent() {
     return { open: !!code, code: code.toUpperCase(), contact: '' };
   });
   const [isAdminLoginOpen, setIsAdminLoginOpen] = useState(false);
+
+  const goTo = (tab: string) => (e: React.MouseEvent) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return; // abrir en otra pestaña funciona normal
+    e.preventDefault();
+    setActiveTab(tab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
 
   const openLegal = (section: LegalSection) => {
     setLegalSection(section);
@@ -156,6 +171,10 @@ function AppContent() {
           />
         )}
 
+        {activeTab.startsWith('domo-') && (
+          <DomePage domeId={Number(activeTab.slice(5))} onOpenBooking={handleOpenBooking} onNavigateTab={goTo} />
+        )}
+
         {activeTab === 'availability' && (
           <AvailabilityChecker
             onOpenBookingWithDates={handleOpenBookingWithDates}
@@ -222,22 +241,23 @@ function AppContent() {
           <div>
             <h4 className="font-bold text-white text-sm mb-3">{t('footer.domes_title')}</h4>
             <ul className="space-y-2 text-xs">
-              <li>{language === 'en' ? 'Dome' : 'Domo'} 1 — Huitaca</li>
-              <li>{language === 'en' ? 'Dome' : 'Domo'} 2 — Bochica</li>
-              <li>{language === 'en' ? 'Dome' : 'Domo'} 3 — Bachué</li>
-              <li>{language === 'en' ? 'Dome' : 'Domo'} 4 — Luna Chía</li>
-              <li>{language === 'en' ? 'Dome' : 'Domo'} 5 — Chiminichagua</li>
-              <li>{language === 'en' ? 'Dome' : 'Domo'} 6 — Xue Sol</li>
+              {DOME_PAGES.map((p) => (
+                <li key={p.path}><a href={p.path} onClick={goTo(p.tab)} className="hover:text-emerald-400">{language === 'en' ? 'Dome' : 'Domo'} {p.domeId} — {p.name.replace('Domo ', '')}</a></li>
+              ))}
             </ul>
           </div>
 
           <div>
             <h4 className="font-bold text-white text-sm mb-3">{t('footer.links_title')}</h4>
             <ul className="space-y-2 text-xs">
-              <li><button onClick={() => setActiveTab('home')} className="hover:text-emerald-400">{t('nav.home')}</button></li>
-              <li><button onClick={() => setActiveTab('availability')} className="hover:text-emerald-400">{t('nav.availability')}</button></li>
-              <li><button onClick={() => setActiveTab('faq')} className="hover:text-emerald-400">{t('nav.faq')}</button></li>
-              <li><button onClick={() => setActiveTab('map')} className="hover:text-emerald-400">{t('nav.map')}</button></li>
+              <li><a href="/" onClick={goTo('home')} className="hover:text-emerald-400">{t('nav.home')}</a></li>
+              <li><a href="/disponibilidad" onClick={goTo('availability')} className="hover:text-emerald-400">{t('nav.availability')}</a></li>
+              <li><a href="/menu" onClick={goTo('menu')} className="hover:text-emerald-400">{t('nav.menu')}</a></li>
+              <li><a href="/decoraciones" onClick={goTo('decoraciones')} className="hover:text-emerald-400">{language === 'en' ? 'Romantic decorations' : 'Decoración romántica'}</a></li>
+              <li><a href="/masajes" onClick={goTo('masajes')} className="hover:text-emerald-400">{language === 'en' ? 'Massages' : 'Masajes'}</a></li>
+              <li><a href="/como-llegar" onClick={goTo('map')} className="hover:text-emerald-400">{language === 'en' ? 'How to get here' : 'Cómo llegar'}</a></li>
+              <li><a href="/preguntas-frecuentes" onClick={goTo('faq')} className="hover:text-emerald-400">{t('nav.faq')}</a></li>
+              <li><a href="/contacto" onClick={goTo('contact')} className="hover:text-emerald-400">{t('nav.contact')}</a></li>
               <li><button onClick={() => setIsMyReservationsOpen(true)} className="hover:text-emerald-400">{t('nav.my_reservations')}</button></li>
               <li><button onClick={() => setIsAdminLoginOpen(true)} className="hover:text-emerald-400">{t('nav.admin')}</button></li>
             </ul>

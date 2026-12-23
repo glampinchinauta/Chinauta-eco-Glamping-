@@ -45,7 +45,7 @@ const translations: Record<Language, Translations> = {
     'contact.location_travel_time': '1.5 horas desde Bogotá',
     'contact.faq_heading': 'Preguntas Frecuentes',
     'contact.faq1_q': '¿Cuál es el horario de Check-in y Check-out?',
-    'contact.faq1_a': 'El ingreso (Check-in) es a partir de las 3:00 PM y la salida (Check-out) es hasta las 12:00 PM del mediodía.',
+    'contact.faq1_a': 'El ingreso (Check-in) es a partir de las 3:00 PM y la salida (Check-out) es hasta las 11:00 AM.',
     'contact.faq2_q': '¿El desayuno está incluido en la tarifa?',
     'contact.faq2_a': 'Sí, todas nuestras tarifas incluyen un delicioso desayuno campesino artesanal para los huéspedes del domo.',
     'contact.faq3_q': '¿Se admiten mascotas?',
@@ -380,7 +380,7 @@ const translations: Record<Language, Translations> = {
     'admin.alert_gallery_success': '¡Galería de fotos del domo actualizada exitosamente!',
 
     // Hero
-    'hero.badge': 'Experiencia de Lujo Natural en Fusagasugá',
+    'hero.badge': 'Glamping con jacuzzi privado en Chinauta, Fusagasugá',
     'hero.title_p1': 'Conexión Mística',
     'hero.title_p2': 'Entre Montañas y Estrellas',
     'hero.desc': 'Descubre Eco Glamping Chinauta. Domos geodésicos exclusivos equipados con jacuzzi privado, mallas flotantes y vistas panorámicas incomparables.',
@@ -514,7 +514,7 @@ const translations: Record<Language, Translations> = {
     'contact.location_travel_time': '1.5 hours from Bogotá',
     'contact.faq_heading': 'Frequently Asked Questions',
     'contact.faq1_q': 'What are the Check-in and Check-out hours?',
-    'contact.faq1_a': 'Check-in starts from 3:00 PM onwards and Check-out is until 12:00 PM noon.',
+    'contact.faq1_a': 'Check-in starts from 3:00 PM onwards and Check-out is until 11:00 AM.',
     'contact.faq2_q': 'Is breakfast included in the rate?',
     'contact.faq2_a': 'Yes, all our rates include a delicious artisan Colombian breakfast for all dome guests.',
     'contact.faq3_q': 'Are pets allowed?',
@@ -962,9 +962,7 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const saved = localStorage.getItem('preferred_language');
       if (saved === 'es' || saved === 'en') return saved;
       // Auto-detect browser language
-      if (navigator.language && navigator.language.startsWith('en')) {
-        return 'en';
-      }
+      // Siempre arranca en español (Google revisa el sitio con un navegador en inglés); el inglés se elige con el botón.
     } catch (_) {
       // fallback
     }

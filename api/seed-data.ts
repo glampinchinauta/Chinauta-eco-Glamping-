@@ -14,7 +14,7 @@ export const SEED = {
       "image_url": "/assets/images/dome_1_1791403584294.jpg",
       "status": "Disponible",
       "features": "Jacuzzi privado de hidromasaje, Baño privado, 1 Cama King, Desayuno campesino incluido, Malla de descanso, Zona BBQ a gas, Parqueadero gratis, Fogata comunitaria (compartida con todo el glamping), Frigobar con gaseosas y bebidas alcohólicas + snacks (consumo aparte)",
-      "policies": "Se aceptan mascotas bien comportadas: $30.000 por mascota por estadía. Check-in: 3:00 PM. Check-out: 12:00 PM.",
+      "policies": "Se aceptan mascotas bien comportadas: $30.000 por mascota por estadía. Check-in: 3:00 PM. Check-out: 11:00 AM.",
       "images": "[\"/assets/images/dome_1_1791403584294.jpg\",\"/assets/images/dome_1_1791403455449.jpg\",\"/assets/images/dome_1_1791403422738.jpg\",\"/assets/images/dome_1_1790625768325.jpg\",\"/assets/images/huitaca_deck_jacuzzi_1790621224807.jpg\",\"/assets/images/huitaca_catamaran_mesh_1790621260604.jpg\",\"/assets/images/huitaca_entrance_steps_1790621247333.jpg\"]",
       "video_url": "/assets/videos/domo_1_user_video.mp4"
     },

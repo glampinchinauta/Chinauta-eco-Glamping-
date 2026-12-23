@@ -16,6 +16,7 @@ import { DomeMediaCard } from './DomeMediaCard';
 import { MediaGallery } from './MediaGallery';
 import { ResponsivePicture } from './ResponsivePicture';
 import { useStages } from '../lib/useStages';
+import { DOME_PAGES } from '../config/seoPages';
 import { getDomeImages, DEFAULT_DOMES } from '../utils/domeImages';
 import { useLanguage } from '../context/LanguageContext';
 import { BarSection } from './BarSection';
@@ -275,7 +276,17 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
                           {dome.code}
                         </span>
                         <h4 className="text-2xl font-extrabold text-slate-900 group-hover:text-emerald-700 transition-colors">
-                          {dome.name}
+                          <a
+                            href={DOME_PAGES.find((p) => p.domeId === Number(dome.id))?.path || '/'}
+                            onClick={(e) => {
+                              if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+                              e.preventDefault();
+                              onNavigateTab(`domo-${dome.id}`);
+                              window.scrollTo({ top: 0 });
+                            }}
+                          >
+                            {dome.name}
+                          </a>
                         </h4>
                       </div>
                       <span className="inline-flex items-center space-x-1 text-xs font-semibold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-full border border-slate-200/80 whitespace-nowrap">

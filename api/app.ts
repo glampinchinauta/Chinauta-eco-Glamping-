@@ -335,6 +335,15 @@ export function createApp(deps: AppDeps) {
         const dome4 = await store.get("domes", 4);
         if (dome4 && !dome4.video_url) await store.set("domes", 4, { ...dome4, video_url: "/assets/videos/domo_4_user_video.mp4" });
         await store.set("meta", "dome4_video_v1", { id: "dome4_video_v1", at: sqlTime(now()) });
+      }).then(async () => {
+        // Ajuste único: la salida es a las 11:00 a. m. en todos los domos (el domo 1 decía 12:00).
+        if (await store.get("meta", "checkout_11_v1")) return;
+        for (const dome of await store.list("domes")) {
+          const before = String(dome.policies || "");
+          const after = before.replace("Check-out: 12:00 PM", "Check-out: 11:00 AM");
+          if (after !== before) await store.set("domes", dome.id, { ...dome, policies: after });
+        }
+        await store.set("meta", "checkout_11_v1", { id: "checkout_11_v1", at: sqlTime(now()) });
       }).catch((err) => { migrating = null; throw err; });
     }
     return migrating;
