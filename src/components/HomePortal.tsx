@@ -15,6 +15,7 @@ import { HuitacaVideoCard } from './HuitacaVideoCard';
 import { DomeMediaCard } from './DomeMediaCard';
 import { MediaGallery } from './MediaGallery';
 import { ResponsivePicture } from './ResponsivePicture';
+import { useStages } from '../lib/useStages';
 import { getDomeImages, DEFAULT_DOMES } from '../utils/domeImages';
 import { useLanguage } from '../context/LanguageContext';
 import { BarSection } from './BarSection';
@@ -50,6 +51,7 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
   const { t, language } = useLanguage();
   const [domes, setDomes] = useState<Dome[]>(DEFAULT_DOMES);
   const [loading, setLoading] = useState(false);
+  const stage = useStages(5); // lo que está más abajo se arma por partes, después de la portada
   // Progreso de lectura y parallax: se calculan fuera de React (sin re-render en cada scroll).
   const heroRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll();
@@ -226,6 +228,7 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
           : ['Jacuzzi privado', 'Noches de estrellas', 'Fogata', 'Vista a la montaña', 'Domos geodésicos', 'Cenas románticas']} />
       </div>
 
+      {stage >= 1 && (<>
       {/* Weather Widget Section */}
       <Reveal as="section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <WeatherWidget />
@@ -339,11 +342,17 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
         </div>
       </section>
 
+      </>)}
+
+      {stage >= 2 && (<>
       {/* Dedicated Interactive Photo & Video Gallery Component */}
       <Reveal as="section" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <MediaGallery onOpenBooking={onOpenBooking} />
       </Reveal>
 
+      </>)}
+
+      {stage >= 3 && (<>
       {/* Food Menu Section */}
       <Reveal as="section" distance={20} className="bg-slate-50/50 py-12 border-y border-slate-200/60">
         <FoodMenuSection onOpenBooking={onOpenBooking} />
@@ -352,6 +361,9 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
       {/* Drinks & liquor (charged separately), right after the food */}
       <BarSection />
 
+      </>)}
+
+      {stage >= 4 && (<>
       {/* Services & Amenities */}
       <section className="bg-slate-900 text-white py-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -457,8 +469,12 @@ export const HomePortal: React.FC<HomePortalProps> = ({ onOpenBooking, onNavigat
         </div>
       </Reveal>
 
+      </>)}
+
       {/* Testimonials Section */}
-      <Reveal distance={20}><TestimonialsSection /></Reveal>
+      {stage >= 5
+        ? <Reveal distance={20}><TestimonialsSection /></Reveal>
+        : <div aria-hidden className="min-h-[200vh]" /> /* guarda el espacio para que nada salte */}
 
     </motion.div>
   );

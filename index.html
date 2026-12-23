@@ -19,11 +19,26 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="%SITE_URL%/assets/images/og-chinauta.jpg" />
     <!-- Primera imagen de la portada: se pide de una vez, sin esperar al programa -->
-    <link rel="preload" as="image" type="image/webp" href="/assets/videos/fondo-vertical.webp" media="(orientation: portrait) and (prefers-reduced-motion: no-preference)" fetchpriority="high" />
-    <link rel="preload" as="image" type="image/webp" href="/assets/videos/fondo-horizontal.webp" media="(orientation: landscape) and (prefers-reduced-motion: no-preference)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/assets/videos/fondo-vertical-portada.webp" media="(orientation: portrait) and (prefers-reduced-motion: no-preference)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/assets/videos/fondo-horizontal-portada.webp" media="(orientation: landscape) and (prefers-reduced-motion: no-preference)" fetchpriority="high" />
+    <style>
+      /* Portada provisional: se pinta antes de que arranque el programa, que luego la reemplaza por la real */
+      .portada-previa { height: 100vh; overflow: hidden; background: #020617; }
+      .portada-previa::before { content: ""; display: block; height: 81px; background: #fff; }
+      .portada-previa img { display: block; width: 100%; max-width: 100%; height: 100vh; height: 100svh; object-fit: cover; opacity: .6; }
+      @media (orientation: landscape) { .portada-previa img { height: calc(100vh - 81px); } }
+      @media (min-width: 1024px) { .portada-previa img { opacity: .7; } }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="portada-previa" aria-hidden="true">
+        <picture>
+          <source media="(orientation: portrait)" srcset="/assets/videos/fondo-vertical-portada.webp" />
+          <img src="/assets/videos/fondo-horizontal-portada.webp" alt="" fetchpriority="high" />
+        </picture>
+      </div>
+    </div>
     <noscript>Eco Glamping Chinauta: domos con jacuzzi privado en Fusagasugá, Cundinamarca. Reservas por WhatsApp: +57 324 296 9426.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

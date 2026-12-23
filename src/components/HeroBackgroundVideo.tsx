@@ -49,7 +49,7 @@ export const HeroBackgroundVideo: React.FC = () => {
       ref={ref}
       aria-hidden
       className="absolute inset-0 h-full w-full object-cover"
-      poster={`/assets/videos/fondo-${orientation}.webp`}
+      poster={`/assets/videos/fondo-${orientation}-portada.webp`}
       src={loadVideo ? `/assets/videos/fondo-${orientation}-ligero.mp4` : undefined}
       muted
       loop

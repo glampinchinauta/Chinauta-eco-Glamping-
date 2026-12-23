@@ -19,8 +19,18 @@ window.fetch = async (input: RequestInfo | URL, init: RequestInit = {}) => {
   return originalFetch(input, init);
 };
 
-createRoot(document.getElementById('root')!).render(
+const root = document.getElementById('root')!;
+const start = () => createRoot(root).render(
   <StrictMode>
     <App />
   </StrictMode>,
 );
+
+// La imagen de portada que viene en index.html se alcanza a pintar antes de armar la página (espera máxima: 0,6 s).
+const cover = root.querySelector<HTMLImageElement>('.portada-previa img');
+let started = false;
+const startOnce = () => { if (!started) { started = true; start(); } };
+if (cover) {
+  cover.decode().catch(() => {}).then(() => requestAnimationFrame(() => setTimeout(startOnce, 0)));
+  window.setTimeout(startOnce, 600);
+} else startOnce();
