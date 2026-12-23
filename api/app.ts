@@ -329,6 +329,12 @@ export function createApp(deps: AppDeps) {
         const dome6 = await store.get("domes", 6);
         if (dome6 && !dome6.video_url) await store.set("domes", 6, { ...dome6, video_url: "/assets/videos/domo_6_user_video.mp4" });
         await store.set("meta", "dome6_video_v1", { id: "dome6_video_v1", at: sqlTime(now()) });
+      }).then(async () => {
+        // Ajuste único: video propio del domo 4 (Luna Chía), si todavía no tiene uno.
+        if (await store.get("meta", "dome4_video_v1")) return;
+        const dome4 = await store.get("domes", 4);
+        if (dome4 && !dome4.video_url) await store.set("domes", 4, { ...dome4, video_url: "/assets/videos/domo_4_user_video.mp4" });
+        await store.set("meta", "dome4_video_v1", { id: "dome4_video_v1", at: sqlTime(now()) });
       }).catch((err) => { migrating = null; throw err; });
     }
     return migrating;

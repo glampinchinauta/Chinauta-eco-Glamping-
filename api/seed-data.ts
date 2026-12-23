@@ -58,7 +58,7 @@ export const SEED = {
       "features": "Jacuzzi privado de hidromasaje, Baño privado, 1 Cama King, Desayuno campesino incluido, Vista panorámica, Zona BBQ a gas, Parqueadero gratis, Fogata comunitaria (compartida con todo el glamping), Frigobar con gaseosas y bebidas alcohólicas + snacks (consumo aparte)",
       "policies": "Se aceptan mascotas bien comportadas: $30.000 por mascota por estadía. Check-in: 3:00 PM.",
       "images": "[\"/assets/images/dome_4_1791404275513.jpg\",\"/assets/images/dome_4_1791404266017.jpg\",\"/assets/images/dome_4_1791404251064.jpg\",\"/assets/images/dome_4_1791404236234.jpg\",\"/assets/images/dome_4_1791404217055.jpg\",\"/assets/images/chinauta_romantic_dome_night.jpg\"]",
-      "video_url": null
+      "video_url": "/assets/videos/domo_4_user_video.mp4"
     },
     {
       "id": 5,
