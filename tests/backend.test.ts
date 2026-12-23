@@ -201,11 +201,13 @@ test("vendedores: el código registra quién vendió, no cambia el precio y no f
   const sold = await find(ok.data.reservation_code);
   assert.equal(sold.total_amount, 400000, "sin descuento");
   assert.deepEqual([String(sold.seller_id), sold.seller_code, sold.seller_name], [String(made.data.id), "VENDE1", "Vendedor Prueba"]);
+  assert.equal(sold.seller_percent, 10, "comisión del 10%");
+  assert.doesNotMatch(ok.data.summary, /omisi/, "el cliente no ve la comisión");
   assert.match(ok.data.summary, /Vendedor: Vendedor Prueba \(VENDE1\)/);
   const typo = await book(3, plus(sat, 7), plus(sat, 8), { seller_code: "VENDE9" });
   assert.equal(typo.status, 200, typo.text);
   const t = await find(typo.data.reservation_code);
-  assert.deepEqual([t.seller_id, t.seller_code, t.seller_name], [null, "VENDE9", ""]);
+  assert.deepEqual([t.seller_id, t.seller_code, t.seller_name, t.seller_percent], [null, "VENDE9", "", 0]);
   const none = await book(3, plus(sat, 14), plus(sat, 15));
   assert.equal((await find(none.data.reservation_code)).seller_code, "");
   assert.equal((await call("PUT", `/api/sellers/${made.data.id}`, { auth: admin(), body: { active: 0 } })).status, 200);

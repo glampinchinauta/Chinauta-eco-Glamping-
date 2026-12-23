@@ -35,6 +35,8 @@ export interface AppDeps {
 export const LEGAL_TERMS_VERSION = "2026-11-12";
 // Promo codes add 5, 10 or 15% on top of the 10% weekday discount (the administrator picks one per code).
 export const PROMO_PERCENTS = [5, 10, 15];
+/** Comisión del vendedor sobre el total de la reserva. Se guarda en cada reserva: si cambia, las ventas anteriores conservan la suya. */
+export const SELLER_COMMISSION_PERCENT = 10;
 export const WEEKDAY_DISCOUNT_PERCENT = 10;
 /** Monday to Thursday and not a Colombian holiday (a holiday Monday counts as weekend). */
 export function isWeekdayDate(date: string): boolean {
@@ -1393,6 +1395,7 @@ export function createApp(deps: AppDeps) {
           updated_at: stamp,
           created_by: user_name || customer.name || "Portal Web",
           seller_id: sale.seller ? sale.seller.id : null,
+          seller_percent: sale.seller ? SELLER_COMMISSION_PERCENT : 0,
           seller_code: sale.code,
           seller_name: sale.seller ? String(sale.seller.name) : "",
           updated_by: null,

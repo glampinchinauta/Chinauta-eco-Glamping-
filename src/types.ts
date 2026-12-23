@@ -39,6 +39,7 @@ export interface Reservation {
   seller_id?: number | string | null;
   seller_code?: string;
   seller_name?: string;
+  seller_percent?: number;
   /** "Voy en camino" (solo panel): estado, última ubicación y tiempo estimado de llegada. */
   trip_status?: 'en_camino' | 'llego' | 'detenido';
   trip_updated_at?: string;

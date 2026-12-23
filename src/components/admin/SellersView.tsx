@@ -15,6 +15,8 @@ interface Props {
   notify: (msg: string, kind?: 'ok' | 'error') => void;
 }
 
+/** Comisión de las reservas que no la traen guardada (el servidor usa el mismo valor: SELLER_COMMISSION_PERCENT). */
+const COMMISSION = 10;
 const NOT_SOLD = ['Cancelada', 'No show'];
 /** Mes (AAAA-MM) en que se hizo la reserva, en hora de Colombia. */
 const monthOf = (createdAt: string) => {
@@ -33,12 +35,14 @@ export const SellersView: React.FC<Props> = ({ sellers, reservations, ready, onC
 
   const stats = useMemo(() => {
     const month = bogotaToday().slice(0, 7);
-    const map = new Map<string, { count: number; total: number; paid: number }>();
+    const map = new Map<string, { count: number; total: number; paid: number; fee: number; feePaid: number }>();
     for (const r of reservations) {
       if (r.seller_id == null || NOT_SOLD.includes(r.status)) continue;
       if (period === 'month' && monthOf(r.created_at) !== month) continue;
-      const s = map.get(String(r.seller_id)) || { count: 0, total: 0, paid: 0 };
+      const s = map.get(String(r.seller_id)) || { count: 0, total: 0, paid: 0, fee: 0, feePaid: 0 };
+      const pct = (r.seller_percent ?? COMMISSION) / 100;
       s.count += 1; s.total += r.total_amount || 0; s.paid += r.amount_paid || 0;
+      s.fee += Math.round((r.total_amount || 0) * pct); s.feePaid += Math.round((r.amount_paid || 0) * pct);
       map.set(String(r.seller_id), s);
     }
     return map;
@@ -68,7 +72,7 @@ export const SellersView: React.FC<Props> = ({ sellers, reservations, ready, onC
         <div className="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0"><HandCoins className="w-5 h-5" /></div>
         <div className="text-sm text-slate-700 space-y-1">
           <p className="font-semibold text-slate-900">Así se sabe quién vendió</p>
-          <p>Cada vendedor tiene su código. El cliente lo escribe al reservar, o entra por el enlace del vendedor y sale solo. <strong>No da descuento</strong>: solo registra quién hizo la venta. Las reservas canceladas no cuentan.</p>
+          <p>Cada vendedor tiene su código. El cliente lo escribe al reservar, o entra por el enlace del vendedor y sale solo. <strong>No da descuento</strong>: solo registra quién hizo la venta. El vendedor gana el <strong>{COMMISSION}% del total de la reserva</strong>. Las canceladas no cuentan.</p>
         </div>
       </Card>
 
@@ -84,7 +88,7 @@ export const SellersView: React.FC<Props> = ({ sellers, reservations, ready, onC
             <ul className="divide-y divide-slate-100">
               {sorted.map((s) => {
                 const on = Number(s.active) === 1;
-                const st = stats.get(String(s.id)) || { count: 0, total: 0, paid: 0 };
+                const st = stats.get(String(s.id)) || { count: 0, total: 0, paid: 0, fee: 0, feePaid: 0 };
                 return (
                   <li key={s.id} className="px-5 sm:px-6 py-4 space-y-3">
                     <div className="flex items-center gap-3">
@@ -104,6 +108,10 @@ export const SellersView: React.FC<Props> = ({ sellers, reservations, ready, onC
                       <div><dt className="text-xs text-slate-500">Vendido</dt><dd className="font-bold text-slate-900">{fmtCOP(st.total)}</dd></div>
                       <div><dt className="text-xs text-slate-500">Ya pagado</dt><dd className="font-bold text-emerald-700">{fmtCOP(st.paid)}</dd></div>
                     </dl>
+                    <div className="rounded-2xl bg-emerald-50 border border-emerald-100 px-4 py-3 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+                      <p className="text-sm font-semibold text-emerald-900">Comisión ({COMMISSION}%): <span className="text-base font-black">{fmtCOP(st.fee)}</span></p>
+                      <p className="text-xs text-emerald-900">De lo que ya pagaron los clientes: <strong>{fmtCOP(st.feePaid)}</strong></p>
+                    </div>
                     {on && (
                       <button type="button" onClick={() => copyLink(s)} className="inline-flex items-center gap-2 h-10 px-4 rounded-xl border border-slate-200 text-sm font-semibold text-emerald-800 hover:bg-emerald-50">
                         <Copy className="w-4 h-4" /> Copiar su enlace
