@@ -20,6 +20,8 @@ export interface BookingDetails {
   food?: { name: string; qty: number; subtotal: number; meat?: string; preparation?: string; side?: string }[];
   food_fee?: number;
   promo_code?: string;
+  seller_code?: string;
+  seller_name?: string;
   discount_percent?: number;
   weekday_percent?: number;
   promo_percent?: number;
@@ -121,6 +123,7 @@ export function buildBookingSummary(input: {
     if (det.payment_method) lines.push(`Medio de pago: ${det.payment_method}`);
     lines.push("El domo queda apartado cuando administración confirme el abono.");
   }
+  if (det?.seller_code) lines.push(`Vendedor: ${det.seller_name ? `${det.seller_name} (${det.seller_code})` : `código ${det.seller_code} no reconocido`}`);
   lines.push("");
   lines.push(`NOTAS DEL HUÉSPED: ${det ? (det.customer_notes || "-") : (r.notes || "-")}`);
   if (!det) lines.push("(Reserva anterior: sin detalle estructurado. Notas originales arriba.)");

@@ -50,7 +50,7 @@ export const ReservationsView: React.FC<Props> = ({ reservations, domes, ready, 
       if (domeId !== 'ALL' && String(r.dome_id) !== domeId) return false;
       if (from && r.check_out < from) return false;
       if (to && r.check_in > to) return false;
-      if (q && ![r.reservation_code, r.customer_name, r.customer_phone, r.customer_email].some(v => (v || '').toLowerCase().includes(q))) return false;
+      if (q && ![r.reservation_code, r.customer_name, r.customer_phone, r.customer_email, r.seller_name, r.seller_code].some(v => (v || '').toLowerCase().includes(q))) return false;
       return true;
     });
     const dir = tab === 'past' || tab === 'cancelled' ? -1 : 1;
@@ -111,7 +111,7 @@ export const ReservationsView: React.FC<Props> = ({ reservations, domes, ready, 
             <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="search" value={query} onChange={e => setQuery(e.target.value)}
-              placeholder="Buscar por nombre, teléfono o código"
+              placeholder="Buscar por nombre, teléfono, código o vendedor"
               className="w-full h-11 pl-10 pr-3 rounded-2xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 focus:border-emerald-500"
             />
           </div>
@@ -193,6 +193,9 @@ export const ReservationsView: React.FC<Props> = ({ reservations, domes, ready, 
                               <span className="inline-flex items-center gap-1"><Users className="w-3.5 h-3.5" />{r.guests} {r.guests === 1 ? 'persona' : 'personas'}</span>
                               <span className="font-mono">{r.reservation_code}</span>
                               <span>Reservada: {formatBogota(r.created_at)}</span>
+                              {r.seller_code && (r.seller_name
+                                ? <span className="font-semibold text-emerald-800">Vendió: {r.seller_name}</span>
+                                : <span className="font-semibold text-amber-800">Código de vendedor no reconocido: {r.seller_code}</span>)}
                             </p>
                           </div>
 

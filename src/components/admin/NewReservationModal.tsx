@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import type { Dome } from '../../types';
 import { Modal, fieldClass, labelClass, addDays, bogotaToday, fmtCOP, nightsBetween } from './ui';
 
@@ -26,6 +26,11 @@ export const NewReservationModal: React.FC<Props> = ({ domes, staffName, onClose
   const [promo, setPromo] = useState('');
   const [applied, setApplied] = useState<{ code: string; percent: number } | null>(null);
   const [promoMsg, setPromoMsg] = useState('');
+  const [sellers, setSellers] = useState<{ id: number | string; name: string; code: string; active: number }[]>([]);
+  const [sellerCode, setSellerCode] = useState('');
+  useEffect(() => {
+    fetch('/api/sellers').then(r => r.json()).then(d => { if (Array.isArray(d)) setSellers(d.filter(s => Number(s.active) === 1)); }).catch(() => {});
+  }, []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
@@ -76,6 +81,7 @@ export const NewReservationModal: React.FC<Props> = ({ domes, staffName, onClose
           notes: notes.trim() ? `Reserva manual: ${notes.trim()}` : 'Reserva manual',
           user_name: staffName,
           promo_code: applied?.code,
+          seller_code: sellerCode || undefined,
           consent: { terms: true, age: true, marketing: false },
         }),
       });
@@ -150,6 +156,16 @@ export const NewReservationModal: React.FC<Props> = ({ domes, staffName, onClose
           </div>
           {promoMsg && <p className={`text-sm mt-1.5 font-medium ${applied ? 'text-emerald-700' : 'text-rose-600'}`}>{promoMsg}</p>}
         </div>
+
+        {sellers.length > 0 && (
+          <div>
+            <label className={labelClass} htmlFor="nr-seller">¿Quién la vendió? (opcional)</label>
+            <select id="nr-seller" value={sellerCode} onChange={e => setSellerCode(e.target.value)} className={fieldClass}>
+              <option value="">Nadie en especial</option>
+              {sellers.map(s => <option key={s.id} value={s.code}>{s.name} · {s.code}</option>)}
+            </select>
+          </div>
+        )}
 
         {dome && nights > 0 && (
           <div className="text-sm text-slate-600 bg-slate-50 rounded-2xl px-4 py-3 space-y-0.5">

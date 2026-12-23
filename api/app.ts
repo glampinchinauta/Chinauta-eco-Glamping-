@@ -175,6 +175,7 @@ export function createApp(deps: AppDeps) {
   app.post("/api/reservations", rateLimit("reservations", 20, 15 * 60 * 1000));
   app.post("/api/ai/chat", rateLimit("ai", 30, 15 * 60 * 1000));
   app.get("/api/promo-codes/validate", rateLimit("promo", 30, 15 * 60 * 1000));
+  app.get("/api/sellers/validate", rateLimit("seller", 30, 15 * 60 * 1000));
   app.get("/api/reservations/lookup", rateLimit("lookup", 30, 15 * 60 * 1000));
   // "Voy en camino" envía la ubicación cada pocos minutos: margen amplio, pero con tope.
   app.post("/api/trip", rateLimit("trip", 200, 15 * 60 * 1000));
@@ -260,7 +261,7 @@ export function createApp(deps: AppDeps) {
   // Public reads: only what the website shows to visitors. Any other GET under /api needs an admin (default deny).
   const PUBLIC_READS = new Set([
     "/api/domes", "/api/gallery", "/api/menu", "/api/testimonials", "/api/location-photos", "/api/massage-photos",
-    "/api/availability", "/api/reservations/lookup", "/api/promo-codes/validate", "/api/privacy/export",
+    "/api/availability", "/api/reservations/lookup", "/api/promo-codes/validate", "/api/sellers/validate", "/api/privacy/export",
   ]);
 
   app.use("/api", (req, res, next) => {
@@ -432,6 +433,60 @@ export function createApp(deps: AppDeps) {
   };
   app.post("/api/promo-codes", (req, res, next) => savePromo(req, res, next));
   app.put("/api/promo-codes/:id", (req, res, next) => savePromo(req, res, next, req.params.id));
+
+  // Vendedores (código de referido): registran quién hizo la venta. No dan descuento.
+  async function findSeller(read: { list: Store["list"] }, rawCode: unknown) {
+    const code = clipText(rawCode, 20).toUpperCase();
+    if (!code) return { code: "", seller: null };
+    const [row] = await read.list("sellers", { where: { code } });
+    return { code, seller: row && Number(row.active) === 1 ? row : null };
+  }
+
+  app.get("/api/sellers/validate", async (req, res, next) => {
+    try {
+      const { code, seller } = await findSeller(store, req.query.code);
+      if (!seller) return res.status(404).json({ valid: false, error: "No encontramos ese código de vendedor." });
+      // Al público solo se le muestra el primer nombre.
+      res.json({ valid: true, code, name: String(seller.name).split(/\s+/)[0] });
+    } catch (e) { next(e); }
+  });
+
+  app.get("/api/sellers", async (_req, res, next) => {
+    try {
+      const rows = await store.list("sellers");
+      rows.sort((a, b) => String(a.name).localeCompare(String(b.name)));
+      res.json(rows.map(({ id, name, code, active, created_at }) => ({ id, name, code, active, created_at })));
+    } catch (e) { next(e); }
+  });
+
+  app.post("/api/sellers", async (req, res, next) => {
+    try {
+      const name = clipText(req.body?.name, 80).replace(/\s+/g, " ");
+      const code = clipText(req.body?.code, 21).toUpperCase();
+      if (!name) return res.status(400).json({ error: "Escribe el nombre del vendedor." });
+      if (!/^[A-Z0-9_-]{3,20}$/.test(code)) return res.status(400).json({ error: "El código debe tener de 3 a 20 letras o números, sin espacios ni tildes." });
+      const result = await store.transaction(async (tx) => {
+        if ((await tx.list("sellers", { where: { code } })).length > 0) return { conflict: true as const };
+        const row = await tx.insert("sellers", { name, code, active: 1, created_at: sqlTime(now()) });
+        return { id: row.id };
+      });
+      if ("conflict" in result) return res.status(409).json({ error: "Ese código ya lo tiene otro vendedor." });
+      await audit((req as any).adminEmail || "Admin", "CREAR_VENDEDOR", "Vendedor", code, `Vendedor ${name} con código ${code}`);
+      res.json({ success: true, id: result.id });
+    } catch (e) { next(e); }
+  });
+
+  // El código no se cambia ni se borra: así las ventas anteriores conservan a su vendedor. Se puede apagar.
+  app.put("/api/sellers/:id", async (req, res, next) => {
+    try {
+      const row = await store.get("sellers", req.params.id);
+      if (!row) return res.status(404).json({ error: "Vendedor no encontrado." });
+      const active = req.body?.active === 0 ? 0 : 1;
+      await store.update("sellers", req.params.id, { active });
+      await audit((req as any).adminEmail || "Admin", "ACTUALIZAR_VENDEDOR", "Vendedor", String(row.code), `Código ${row.code} de ${row.name}: ${active ? "encendido" : "apagado"}`);
+      res.json({ success: true });
+    } catch (e) { next(e); }
+  });
 
   // =============================================================================================
   // 1. Domes
@@ -1086,7 +1141,7 @@ export function createApp(deps: AppDeps) {
   });
 
   app.post("/api/reservations", async (req, res) => {
-    const { customer, dome_id, check_in, guests, notes, user_name, promo_code, bbq_zone, booking_type, pets, addons, food_items, decor_message, decor_occasion, decor_recipient, services } = req.body || {};
+    const { customer, dome_id, check_in, guests, notes, user_name, promo_code, seller_code, bbq_zone, booking_type, pets, addons, food_items, decor_message, decor_occasion, decor_recipient, services } = req.body || {};
     const isDayPass = booking_type === "pasadia";
     let check_out: string = req.body?.check_out;
     if (isDayPass && check_in) {
@@ -1168,6 +1223,8 @@ export function createApp(deps: AppDeps) {
         // Only room, extra guests, pets and add-ons get the discount
         const serverTotal = basePrice + extraPersonsFee + petsFee + addonsFee;
         const discount = await computeDiscount(tx, check_in, serverTotal, promo_code);
+        // Un código de vendedor mal escrito nunca frena la reserva: queda anotado para que administración lo revise.
+        const sale = await findSeller(tx, seller_code);
         // Food from the menu: priced from the database, not discounted
         let foodFee = 0;
         const foodDetails: { name: string; qty: number; unit_price: number; subtotal: number; meat: string; preparation: string; side: string }[] = [];
@@ -1230,6 +1287,8 @@ export function createApp(deps: AppDeps) {
           food: foodDetails,
           food_fee: foodFee,
           promo_code: promo_code ? String(promo_code).trim().toUpperCase() : "",
+          seller_code: sale.code,
+          seller_name: sale.seller ? String(sale.seller.name) : "",
           discount_percent: discount.percent,
           weekday_percent: discount.weekdayPct,
           promo_percent: discount.promoPct,
@@ -1333,6 +1392,9 @@ export function createApp(deps: AppDeps) {
           created_at: stamp,
           updated_at: stamp,
           created_by: user_name || customer.name || "Portal Web",
+          seller_id: sale.seller ? sale.seller.id : null,
+          seller_code: sale.code,
+          seller_name: sale.seller ? String(sale.seller.name) : "",
           updated_by: null,
           terms_accepted_at: nowIso,
           terms_version: LEGAL_TERMS_VERSION,

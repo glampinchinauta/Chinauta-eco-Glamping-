@@ -3,6 +3,9 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 import { auth } from './lib/firebase';
+import { captureSellerRef } from './lib/sellerRef';
+
+captureSellerRef(); // enlace de un vendedor: /?ref=CODIGO
 
 // Send the signed-in admin's Firebase token with every /api request so the server can verify it.
 const originalFetch = window.fetch.bind(window);

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { checkSellerCode, cleanSellerCode, savedSellerRef } from '../lib/sellerRef';
 import { X, Calendar, Compass, CheckCircle2, ArrowRight, ArrowLeft, ShieldCheck, CreditCard, Sparkles, Heart, Sun, Clock, Dog, Wine } from 'lucide-react';
 import { Dome } from '../types';
 import { ImageCarousel } from './ImageCarousel';
@@ -112,6 +113,20 @@ export const BookingWizardModal: React.FC<BookingWizardModalProps> = ({
   const [appliedPromo, setAppliedPromo] = useState<{ code: string; percent: number } | null>(null);
   const [promoMsg, setPromoMsg] = useState('');
   const [promoChecking, setPromoChecking] = useState(false);
+
+  // Código del vendedor: llega solo si el cliente entró por el enlace /?ref=CODIGO, o lo escribe aquí. No cambia el precio.
+  const [sellerInput, setSellerInput] = useState(savedSellerRef);
+  const [sellerName, setSellerName] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    setSellerName(undefined);
+    if (!isOpen || sellerInput.length < 3) return;
+    let cancelled = false;
+    const id = window.setTimeout(async () => {
+      const found = await checkSellerCode(sellerInput);
+      if (!cancelled) setSellerName(found);
+    }, 700);
+    return () => { cancelled = true; window.clearTimeout(id); };
+  }, [sellerInput, isOpen]);
 
   const applyPromoCode = async () => {
     const code = promoInput.trim().toUpperCase();
@@ -522,6 +537,7 @@ export const BookingWizardModal: React.FC<BookingWizardModalProps> = ({
           guests,
           total_amount: totalAmount,
           promo_code: appliedPromo?.code || null,
+          seller_code: sellerInput || null,
           bbq_zone: bbqOnly,
           decor_message: (selectedAddons.decorVip || selectedAddons.decorBasic) ? customMessage.trim() : '',
           decor_occasion: (selectedAddons.decorVip || selectedAddons.decorBasic) ? decorOccasion : '',
@@ -1353,6 +1369,28 @@ export const BookingWizardModal: React.FC<BookingWizardModalProps> = ({
                   <p>{t('wizard.weekday_discount_desc').replace('{percent}', String(weekdayDiscountPercent)).replace('{amount}', ((subtotal * weekdayDiscountPercent) / 100).toLocaleString('es-CO'))}</p>
                 </div>
               )}
+
+              <div className="pt-2">
+                <label htmlFor="wizard-seller-code" className="block text-xs font-semibold text-slate-700 uppercase mb-1">
+                  {language === 'en' ? 'Seller code (optional)' : 'Código de quien te atendió (opcional)'}
+                </label>
+                <input
+                  id="wizard-seller-code"
+                  value={sellerInput}
+                  onChange={e => setSellerInput(cleanSellerCode(e.target.value))}
+                  placeholder={language === 'en' ? 'If someone helped you, enter their code' : 'Si alguien te ayudó, escribe su código'}
+                  autoComplete="off"
+                  aria-describedby="wizard-seller-msg"
+                  className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-medium bg-white placeholder:normal-case"
+                />
+                <p id="wizard-seller-msg" role="status" className={`mt-1 text-xs font-medium ${sellerName ? 'text-emerald-700' : 'text-amber-800'}`}>
+                  {sellerName
+                    ? (language === 'en' ? `${sellerName} is helping you with this booking` : `Te atiende ${sellerName}`)
+                    : sellerName === null
+                      ? (language === 'en' ? 'We could not find that code. Check it, or continue without it.' : 'No encontramos ese código. Revísalo o continúa sin él.')
+                      : ''}
+                </p>
+              </div>
 
               <div className="pt-2">
                 <label className="block text-xs font-semibold text-slate-700 uppercase mb-1">

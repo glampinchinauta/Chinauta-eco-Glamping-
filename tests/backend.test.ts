@@ -184,6 +184,34 @@ test("los códigos promocionales se crean, validan y suman su porcentaje al 10% 
   assert.equal((await call("PUT", `/api/promo-codes/${id}`, { auth: admin(), body: { code: "AMIGO15", percent: 15, active: 0 } })).status, 200);
   assert.equal((await call("GET", "/api/promo-codes/validate?code=AMIGO15")).status, 404);
 });
+test("vendedores: el código registra quién vendió, no cambia el precio y no frena la reserva", async () => {
+  assert.equal((await call("GET", "/api/sellers")).status, 401, "la lista es solo del equipo");
+  assert.equal((await call("POST", "/api/sellers", { body: { name: "X", code: "XXX" } })).status, 401);
+  assert.equal((await call("POST", "/api/sellers", { auth: token(SUBADMIN), body: { name: "X", code: "XXX" } })).status, 403, "recepción no crea");
+  assert.equal((await call("POST", "/api/sellers", { auth: admin(), body: { name: "Ana", code: "a b" } })).status, 400);
+  assert.equal((await call("POST", "/api/sellers", { auth: admin(), body: { name: "", code: "ANA" } })).status, 400);
+  const made = await call("POST", "/api/sellers", { auth: admin(), body: { name: "Vendedor Prueba", code: "vende1" } });
+  assert.equal(made.status, 200, made.text);
+  assert.equal((await call("POST", "/api/sellers", { auth: admin(), body: { name: "Otro", code: "VENDE1" } })).status, 409);
+  assert.deepEqual((await call("GET", "/api/sellers/validate?code=vende1")).data, { valid: true, code: "VENDE1", name: "Vendedor" });
+  assert.equal((await call("GET", "/api/sellers/validate?code=NADIE")).status, 404);
+  const find = async (code: string) => (await call("GET", "/api/reservations", { auth: admin() })).data.find((x: any) => x.reservation_code === code);
+  const sat = nextDay(6, 400);
+  const ok = await book(3, sat, plus(sat, 1), { seller_code: " vende1 " });
+  const sold = await find(ok.data.reservation_code);
+  assert.equal(sold.total_amount, 400000, "sin descuento");
+  assert.deepEqual([String(sold.seller_id), sold.seller_code, sold.seller_name], [String(made.data.id), "VENDE1", "Vendedor Prueba"]);
+  assert.match(ok.data.summary, /Vendedor: Vendedor Prueba \(VENDE1\)/);
+  const typo = await book(3, plus(sat, 7), plus(sat, 8), { seller_code: "VENDE9" });
+  assert.equal(typo.status, 200, typo.text);
+  const t = await find(typo.data.reservation_code);
+  assert.deepEqual([t.seller_id, t.seller_code, t.seller_name], [null, "VENDE9", ""]);
+  const none = await book(3, plus(sat, 14), plus(sat, 15));
+  assert.equal((await find(none.data.reservation_code)).seller_code, "");
+  assert.equal((await call("PUT", `/api/sellers/${made.data.id}`, { auth: admin(), body: { active: 0 } })).status, 200);
+  assert.equal((await call("GET", "/api/sellers/validate?code=VENDE1")).status, 404);
+  assert.equal((await find(ok.data.reservation_code)).seller_name, "Vendedor Prueba", "la venta anterior se conserva");
+});
 test("validaciones: sin aceptar términos, fechas, capacidad y domo inexistente", async () => {
   const sat = nextDay(6, 300);
   assert.equal((await call("POST", "/api/reservations", { body: { dome_id: 1, check_in: sat, check_out: plus(sat, 1), customer: guest(1) } })).status, 400);

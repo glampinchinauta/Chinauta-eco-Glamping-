@@ -10,6 +10,7 @@ import { GuestsView } from './admin/GuestsView';
 import { TeamView, type StaffMember } from './admin/TeamView';
 import { NewReservationModal } from './admin/NewReservationModal';
 import { PromosView, type PromoCode } from './admin/PromosView';
+import { SellersView, type Seller } from './admin/SellersView';
 import { BarInventoryView } from './admin/BarInventoryView';
 import { CHINAUTA_MENU_ITEMS } from './FoodMenuSection';
 import { ImageCarousel } from './ImageCarousel';
@@ -22,9 +23,9 @@ import {
 import { useLanguage } from '../context/LanguageContext';
 
 type ViewId = 'dashboard' | 'charts' | 'finances' | 'reservations' | 'calendar' | 'customers'
-  | 'domes' | 'images' | 'restaurant' | 'users' | 'audit' | 'settings' | 'promos' | 'bar';
+  | 'domes' | 'images' | 'restaurant' | 'users' | 'audit' | 'settings' | 'promos' | 'bar' | 'sellers';
 type DataKey = 'metrics' | 'domes' | 'reservations' | 'customers' | 'payments' | 'maintenance'
-  | 'audit' | 'finances' | 'settings' | 'staff' | 'analytics' | 'promos';
+  | 'audit' | 'finances' | 'settings' | 'staff' | 'analytics' | 'promos' | 'sellers';
 
 const DATA_URLS: Record<DataKey, string> = {
   metrics: '/api/dashboard/metrics',
@@ -38,6 +39,7 @@ const DATA_URLS: Record<DataKey, string> = {
   settings: '/api/settings',
   staff: '/api/staff',
   promos: '/api/promo-codes',
+  sellers: '/api/sellers',
   analytics: '/api/analytics/charts',
 };
 
@@ -56,6 +58,7 @@ const VIEW_DATA: Record<ViewId, DataKey[]> = {
   audit: ['audit'],
   settings: ['settings'],
   promos: ['promos'],
+  sellers: ['sellers', 'reservations'],
   bar: [],
 };
 
@@ -87,6 +90,7 @@ const SECTIONS: {
   // Recepción no puede leer usuarios, auditoría ni configuración (lo bloquea el servidor), así que no los ve.
   { id: 'team', labelKey: 'admin.section_team', shortKey: 'admin.nav_team', icon: Shield, superOnly: true, views: [
     { id: 'users', labelKey: 'admin.menu_users' },
+    { id: 'sellers', labelKey: 'admin.tab_sellers' },
     { id: 'audit', labelKey: 'admin.menu_audit' },
   ] },
   { id: 'settings', labelKey: 'admin.menu_settings', shortKey: 'admin.nav_settings', icon: Settings, superOnly: true, views: [
@@ -123,6 +127,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout, 
   const [settings, setSettings] = useState<any>({});
   const [staff, setStaff] = useState<StaffMember[]>([]);
   const [promos, setPromos] = useState<PromoCode[]>([]);
+  const [sellers, setSellers] = useState<Seller[]>([]);
   const [showNewReservation, setShowNewReservation] = useState(false);
   const [loading, setLoading] = useState(false);
   const [loaded, setLoaded] = useState<Set<DataKey>>(new Set());
@@ -171,6 +176,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout, 
             case 'settings': if (isObject) setSettings(data); break;
             case 'staff': if (isList) setStaff(data); break;
             case 'promos': if (isList) setPromos(data); break;
+            case 'sellers': if (isList) setSellers(data); break;
             case 'analytics': if (isObject) setAnalyticsData(data); break;
           }
         }
@@ -302,6 +308,40 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout, 
       notify(err.message, 'error');
       loadData(['promos']);
     }
+  };
+
+  const handleCreateSeller = async (name: string, code: string): Promise<boolean> => {
+    try {
+      const res = await fetch('/api/sellers', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, code }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.error || 'No se pudo crear el vendedor.');
+      notify(`${name} ya puede vender con el código ${code}`);
+      loadData(['sellers']);
+      return true;
+    } catch (err: any) {
+      notify(err.message, 'error');
+      return false;
+    }
+  };
+
+  const handleToggleSeller = async (seller: Seller) => {
+    const active = Number(seller.active) === 1 ? 0 : 1;
+    try {
+      const res = await fetch(`/api/sellers/${seller.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ active }),
+      });
+      if (!res.ok) throw new Error('No se pudo cambiar el código.');
+      notify(active ? `Código ${seller.code} encendido` : `Código ${seller.code} apagado`);
+    } catch (err: any) {
+      notify(err.message, 'error');
+    }
+    loadData(['sellers']);
   };
 
   const openCollect = (resv: Reservation) => {
@@ -1122,6 +1162,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ user, onLogout, 
 
         {activeMenu === 'promos' && (
           <PromosView promos={promos} ready={isReady} onCreate={handleCreatePromo} onToggle={handleTogglePromo} />
+        )}
+
+        {activeMenu === 'sellers' && user.role === 'SUPERADMIN' && (
+          <SellersView sellers={sellers} reservations={reservations} ready={isReady} onCreate={handleCreateSeller} onToggle={handleToggleSeller} notify={notify} />
         )}
 
         {/* Accesos: quién puede entrar al panel */}

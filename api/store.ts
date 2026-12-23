@@ -91,7 +91,8 @@ export class MemoryStore implements Store {
     if (opts.gt) rows = rows.filter((r) => r[opts.gt!.field] > opts.gt!.value);
     if (opts.orderBy) {
       const { field, dir = "asc" } = opts.orderBy;
-      rows.sort((a, b) => (a[field] > b[field] ? 1 : a[field] < b[field] ? -1 : 0) * (dir === "desc" ? -1 : 1));
+      // Con la misma hora, desempata el orden de creación (si no, lo más reciente podía quedar fuera del límite).
+      rows.sort((a, b) => ((a[field] > b[field] ? 1 : a[field] < b[field] ? -1 : 0) || compareIds(a, b)) * (dir === "desc" ? -1 : 1));
     } else {
       rows.sort(compareIds);
     }

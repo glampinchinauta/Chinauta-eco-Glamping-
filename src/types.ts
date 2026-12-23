@@ -35,6 +35,10 @@ export interface Reservation {
   customer_whatsapp?: string;
   dome_name?: string;
   dome_code?: string;
+  /** Quién vendió la reserva. Sin seller_id pero con seller_code: el código no se reconoció. */
+  seller_id?: number | string | null;
+  seller_code?: string;
+  seller_name?: string;
   /** "Voy en camino" (solo panel): estado, última ubicación y tiempo estimado de llegada. */
   trip_status?: 'en_camino' | 'llego' | 'detenido';
   trip_updated_at?: string;
