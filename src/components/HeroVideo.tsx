@@ -37,12 +37,12 @@ export const HeroVideo: React.FC<{ language: string }> = ({ language }) => {
       <video
         ref={ref}
         className="h-full w-full object-cover"
-        src="/assets/videos/chinauta-presentacion.mp4"
+        src="/assets/videos/chinauta-presentacion-ligero.mp4"
         poster="/assets/videos/chinauta-presentacion.webp"
         muted
         loop
         playsInline
-        preload="metadata"
+        preload={still ? 'metadata' : 'none'}
         controls={still}
         aria-label={language === 'en' ? 'Eco Glamping Chinauta presentation video' : 'Video de presentación de Eco Glamping Chinauta'}
       />

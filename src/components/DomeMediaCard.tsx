@@ -98,6 +98,30 @@ export const DomeMediaCard: React.FC<DomeMediaCardProps> = ({
   const videoInputRef = useRef<HTMLInputElement>(null);
   const imageInputRef = useRef<HTMLInputElement>(null);
 
+  // El video se descarga solo cuando la tarjeta está por verse, y se pausa al salir de la pantalla
+  // (si no, los seis videos se bajaban a la vez al abrir la página).
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [nearView, setNearView] = useState(false);
+  const pausedByUser = useRef(false);
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+    if (typeof IntersectionObserver === 'undefined') { setNearView(true); return; }
+    const near = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) { setNearView(true); near.disconnect(); }
+    }, { rootMargin: '250px 0px' });
+    const visible = new IntersectionObserver(([entry]) => {
+      const video = videoRef.current;
+      if (!video) return;
+      if (!entry.isIntersecting) video.pause();
+      else if (!pausedByUser.current) video.play().catch(() => {});
+    }, { threshold: 0.15 });
+    near.observe(card);
+    visible.observe(card);
+    return () => { near.disconnect(); visible.disconnect(); };
+  }, []);
+  const poster = nearView && images[0] ? (getResponsiveImageData(images[0]).webpSrc || images[0]) : undefined;
+
   // Safe Play
   const safePlay = () => {
     if (videoRef.current) {
@@ -114,9 +138,11 @@ export const DomeMediaCard: React.FC<DomeMediaCardProps> = ({
     if (e) e.stopPropagation();
     if (!videoRef.current) return;
     if (isPlaying) {
+      pausedByUser.current = true;
       videoRef.current.pause();
       setIsPlaying(false);
     } else {
+      pausedByUser.current = false;
       safePlay();
     }
   };
@@ -285,7 +311,7 @@ export const DomeMediaCard: React.FC<DomeMediaCardProps> = ({
   };
 
   return (
-    <div className={`relative w-full overflow-hidden select-none bg-slate-950 rounded-t-2xl flex flex-col justify-end ${className}`}>
+    <div ref={cardRef} className={`relative w-full overflow-hidden select-none bg-slate-950 rounded-t-2xl flex flex-col justify-end ${className}`}>
       {/* Hidden File Inputs for Video and Image */}
       {canEdit && (
 <input
@@ -310,20 +336,22 @@ export const DomeMediaCard: React.FC<DomeMediaCardProps> = ({
       {activeTab === 'video' && !videoError ? (
         <div className="absolute inset-0 overflow-hidden cursor-pointer" onClick={togglePlay}>
           <video
+            key={nearView ? 'listo' : 'en-espera'}
             ref={videoRef}
             autoPlay
             loop
             muted={isMuted}
             playsInline
             preload="metadata"
+            poster={poster}
             onTimeUpdate={handleTimeUpdate}
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
             onError={handleVideoError}
             className="w-full h-full object-cover"
           >
-            <source src={videoSrc} type="video/mp4" />
-            {domeId === 1 && <source src="/assets/videos/domo_1_huitaca.mp4" type="video/mp4" />}
+            {nearView && <source src={videoSrc} type="video/mp4" />}
+            {nearView && domeId === 1 && <source src="/assets/videos/domo_1_huitaca.mp4" type="video/mp4" />}
           </video>
 
           {/* Vignette Overlay */}

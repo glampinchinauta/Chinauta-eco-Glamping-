@@ -180,7 +180,33 @@ export const DEFAULT_DOME_GALLERIES: Record<number, string[]> = {
   ]
 };
 
+/**
+ * Fotos que estaban repetidas en varios domos: cada una se muestra en uno solo (0 = en ninguno,
+ * porque ya existe la misma foto con otro nombre). Se aplica también a lo guardado en la base de datos.
+ */
+const PHOTO_OWNER: [RegExp, number][] = [
+  [/chinauta_romantic_dome_night/, 3],
+  [/chinauta_deck_asoleadoras/, 6],
+  [/huitaca_deck_jacuzzi/, 6],
+  [/bochica_jacuzzi_deck/, 2],
+  [/huitaca_catamaran_mesh/, 5],
+  [/bochica_romantic_decor/, 0], // igual a dome_2_1791404871963
+  [/dome_1_1790625768325/, 0], // igual a chinauta_deck_asoleadoras
+];
+
+function withoutRepeated(images: string[], domeId: number): string[] {
+  const unique = Array.from(new Set(images)).filter((img) => {
+    const rule = PHOTO_OWNER.find(([pattern]) => pattern.test(img));
+    return !rule || rule[1] === domeId;
+  });
+  return unique.length > 0 ? unique : images.slice(0, 1); // un domo nunca queda sin foto
+}
+
 export function getDomeImages(dome: { id?: number; image_url?: string; images?: string[] }): string[] {
+  return withoutRepeated(collectDomeImages(dome), Number(dome.id));
+}
+
+function collectDomeImages(dome: { id?: number; image_url?: string; images?: string[] }): string[] {
   const id = Number(dome.id);
   const defaults = DEFAULT_DOME_GALLERIES[id] || [
     chinautaRomanticDomeNight,

@@ -23,7 +23,7 @@ export interface GalleryMediaItem {
   created_at?: string;
 }
 
-// Solo fotos reales del glamping y de Chinauta.
+// Solo fotos reales del glamping. Las de Chinauta (aérea, río, mirador) van en la sección de ubicación, para no repetirlas.
 const DEFAULT_GALLERY_ITEMS: GalleryMediaItem[] = [
   { id: 'real-pareja_love', title: 'Celebre el amor bajo el domo', category: 'Domos', media_type: 'image', media_url: '/assets/images/reales/pareja_love.webp', image: '/assets/images/reales/pareja_love.webp', description: 'Decoración especial para fechas que no se olvidan.' },
   { id: 'real-jacuzzi_arboles', title: 'Jacuzzi entre los árboles', category: 'Jacuzzis & Vistas', media_type: 'image', media_url: '/assets/images/reales/jacuzzi_arboles.webp', image: '/assets/images/reales/jacuzzi_arboles.webp', description: 'Su jacuzzi privado con luces cálidas y el domo al lado.' },
@@ -38,9 +38,6 @@ const DEFAULT_GALLERY_ITEMS: GalleryMediaItem[] = [
   { id: 'real-domo_cumple', title: 'Cumpleaños inolvidable', category: 'Domos', media_type: 'image', media_url: '/assets/images/reales/domo_cumple.webp', image: '/assets/images/reales/domo_cumple.webp', description: 'Decoración para sorprender en su día.' },
   { id: 'real-deck_sombrilla', title: 'Terraza privada', category: 'Comodidades', media_type: 'image', media_url: '/assets/images/reales/deck_sombrilla.webp', image: '/assets/images/reales/deck_sombrilla.webp', description: 'Asoleadoras, mesa y sombrilla.' },
   { id: 'real-vista_montana', title: 'Despierte con esta vista', category: 'Naturaleza', media_type: 'image', media_url: '/assets/images/reales/vista_montana.webp', image: '/assets/images/reales/vista_montana.webp', description: 'La cordillera desde el deck.' },
-  { id: 'real-chinauta_aerea', title: 'Chinauta desde el aire', category: 'Naturaleza', media_type: 'image', media_url: '/assets/images/reales/chinauta_aerea.webp', image: '/assets/images/reales/chinauta_aerea.webp', description: 'La meseta al atardecer.' },
-  { id: 'real-chinauta_rio', title: 'Montañas y río en Chinauta', category: 'Naturaleza', media_type: 'image', media_url: '/assets/images/reales/chinauta_rio.webp', image: '/assets/images/reales/chinauta_rio.webp', description: 'El paisaje de los alrededores.' },
-  { id: 'real-mirador_olimpo', title: 'Cerca: Mirador del Olimpo', category: 'Naturaleza', media_type: 'image', media_url: '/assets/images/reales/mirador_olimpo.webp', image: '/assets/images/reales/mirador_olimpo.webp', description: 'Un plan para conocer en Chinauta.' },
 ];
 
 // Imágenes antiguas hechas con IA: ya no se muestran, aunque sigan guardadas en la base de datos.

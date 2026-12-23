@@ -18,6 +18,9 @@
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="%SITE_URL%/assets/images/og-chinauta.jpg" />
+    <!-- Primera imagen de la portada: se pide de una vez, sin esperar al programa -->
+    <link rel="preload" as="image" type="image/webp" href="/assets/videos/fondo-vertical.webp" media="(orientation: portrait) and (prefers-reduced-motion: no-preference)" fetchpriority="high" />
+    <link rel="preload" as="image" type="image/webp" href="/assets/videos/fondo-horizontal.webp" media="(orientation: landscape) and (prefers-reduced-motion: no-preference)" fetchpriority="high" />
   </head>
   <body>
     <div id="root"></div>
